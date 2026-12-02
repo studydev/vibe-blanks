@@ -55,6 +55,8 @@
   .cr-card h3 { display: flex; align-items: center; gap: 10px; margin: 0 0 14px; font-size: 17px; }
   .cr-card h3 .ic { width: 30px; height: 30px; border-radius: 9px; background: var(--cp-soft); display: grid; place-items: center; font-size: 16px; }
   .cr-card h3 small { margin-left: auto; font-size: 12.5px; color: var(--cp-soft-text); font-weight: 600; }
+  .cr-video { position: relative; aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden; background: #000; }
+  .cr-video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
   .cr-card h4 { font-size: 12px; letter-spacing: .06em; color: var(--cp-soft-text); margin: 16px 0 8px; }
   .key { font-size: 16.5px; margin: 0 0 6px; }
   .hint { color: var(--cp-soft-text); font-size: 13.5px; }

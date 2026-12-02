@@ -69,6 +69,8 @@ function hero(c, ls, plan, goal) {
       <div class="chips">${plan.map(([i, t]) => `<span>${i} ${esc(t)}</span>`).join('')}</div></div>
     <div class="cr-badge ${s.complete ? 'on' : ''}"><small>레슨 뱃지</small>${hex(ls.glyph, s.complete, ls.badge.mark, true)}<b>${esc(ls.badge.n)}</b><em>${s.complete ? '✓ 획득' : `🔒 ${esc(ls.kind)} 마치기`}</em></div></section>`;
 }
+// 확장판 사용 방법 영상(StudyDev 채널 「GitHub 실습 워크숍 소개 영상」, 2026-12-02 사용자 제공)
+const VIDEO = {id: 'gw6QfVl7-OI', title: 'GitHub 실습 워크숍 소개 영상'};
 const card = (icon, title, body, aside = '') => `<section class="cr-card"><h3><span class="ic">${icon}</span>${title}${aside ? `<small>${aside}</small>` : ''}</h3>${body}</section>`;
 function checklist(ls, howOf) {
   return `<ol class="cr-check">${ls.steps.map(s => `<li class="${st.done[s.key] ? 'done' : ''}"><label><input type="checkbox" data-step="${esc(s.key)}" ${st.done[s.key] ? 'checked' : ''}><span class="t">${typeof s.t === 'string' ? esc(s.t) : rich(s.t)}${s.min ? ` <small>약 ${s.min}분</small>` : ''}</span></label>${howOf(s)}</li>`).join('')}</ol>`;
@@ -130,6 +132,7 @@ function courseHome(c) {
       <div class="chips">${(c.id === 'basics' ? ['설치 없음', '실제 GitHub 에서 직접', '단계마다 스스로 체크', '기록은 내 브라우저에'] : ['내 AI 도구로', '웹툰과 같은 순서', '단계마다 스스로 체크', '기록은 내 브라우저에']).map(t => `<span>${t}</span>`).join('')}</div>
       <div class="cr-start"><a class="btn white" href="#/${c.route}/${next.id}">${p.pct ? '이어서 하기' : '시작하기'} →</a></div></div>
       <div class="cr-badge ${p.complete ? 'on' : ''}"><small>코스 진행률</small><b class="pct">${p.pct}%</b><em>레슨 ${p.lessons}/${p.total} · 뱃지 ${p.lessons}</em></div></section>
+    ${c.id === 'basics' ? card('▶️', '사용 방법 영상', `<div class="cr-video"><iframe src="https://www.youtube-nocookie.com/embed/${VIDEO.id}?rel=0" title="${esc(VIDEO.title)}" loading="lazy" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div><p class="hint">영상이 안 보이면 <a href="https://www.youtube.com/watch?v=${VIDEO.id}" target="_blank" rel="noopener">YouTube 에서 보기</a></p>`) : ''}
     ${c.id === 'basics' ? card('ℹ️', '이 코스는', `<p>바이브 코딩 실습이 "AI 에게 말로 시키기"라면, 이 확장판은 <b>GitHub 웹사이트에서 직접</b> 기본 기능(브랜치·커밋·PR·마크다운·Pages·리뷰·충돌·Copilot)을 손으로 익히는 과정이에요. 레슨마다 준비된 실습 저장소(GitHub Skills 한글판 skills-kr)를 내 계정으로 복사하면, 안내 봇이 이슈에 단계별 안내를 올리고 결과를 확인해 줘요.</p><p class="hint">원본: <a href="${esc(B.SOURCE_URL || B.source)}" target="_blank" rel="noopener">「GitHub 첫걸음」 github.studydev.com</a> · 실습 교재 GitHub Skills(MIT) 한글판 skills-kr</p>`) : ''}
     ${card('📚', '레슨', `<div class="cr-tiles">${tiles}</div>`)}
     ${c.id === 'vibe' && window.Cards ? card('⏱', '워크숍 120분', `<div class="v-lab"><section class="plan">${Cards.plan().replace(/<div class="toc">[\s\S]*$/, '').replace(/<h2>/, '<p><b>').replace(/<\/h2>/, '</b></p>')}</section></div>`, '필수 실습 + 웹툰 읽기 + 여유') : ''}</main></div>`;
