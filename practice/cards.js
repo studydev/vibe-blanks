@@ -12,21 +12,21 @@ const ph = s => esc(s).replace(/&lt;([^&]{1,40}?)&gt;/g, '<mark class="ph">&lt;$
 const fmt = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\n/g, ' ');
 const epName = ep => ep === 'E' ? '에필로그' : ep + '화';
 
-// 120분 막대: 화마다 읽기 + 필수 실습, 남는 시간은 여유
+// 120분 실습 순서: 화마다 (웹툰 읽기 + 그 화 실습)을 동그라미 하나로, 선으로 잇는다. 끝 동그라미 = 남는 여유 시간.
 function plan() {
-  const segs = [];
-  for (const L of LABS.filter(L => L.ep)) {
-    segs.push(['read', READ_MIN - (L.ep === 'E' ? 1 : 0), L.ep === 'E' ? '끝' : L.ep + '화']);
-    if (L.required) segs.push(['lab', L.min, '실습 ' + L.id]);
-  }
-  const used = segs.reduce((a, s) => a + s[1], 0);
-  segs.push(['spare', 120 - used, '여유 ' + (120 - used) + '분']);
+  let t = 0;
+  const nodes = LABS.filter(L => L.ep).map(L => {
+    const read = READ_MIN - (L.ep === 'E' ? 1 : 0), at = t;
+    t += read + (L.required ? L.min : 0);
+    return {cls: L.required ? 'req' : 'opt', mark: L.ep === 'E' ? '+' : L.ep, at, ep: L.ep === 'E' ? '에필로그' : L.ep + '화',
+      lab: `실습 ${L.id} · ${L.required ? L.min + '분' : '선택'}`, title: L.title, href: `#lab-${L.id}`};
+  });
+  const used = t, spare = 120 - used;
+  nodes.push({cls: 'end', mark: '끝', at: used, ep: `여유 ${spare}분`, lab: `120분에 끝`, title: 'MCP 연결이 막힐 때를 위한 여유'});
   const opt = LABS.filter(L => !L.required && L.min);
-  return `<h2>워크숍 120분 — 필수 실습 ${req}분 + 웹툰 읽기 ${used - req}분 + 여유 ${120 - used}분</h2>
-    <div class="bar">${segs.map(([c, m, t]) => `<span class="seg-${c}" style="flex:${m}" title="${t} ${m}분">${m >= 5 ? t : ''}</span>`).join('')}</div>
-    <div class="legend"><span><i style="background:#e6ebf3"></i>웹툰 읽기(화마다 약 ${READ_MIN}분)</span><span><i style="background:var(--req)"></i>필수 실습</span>
-      <span><i style="background:repeating-linear-gradient(135deg,#fff 0 3px,#dde2ea 3px 6px)"></i>MCP 연결이 막힐 때의 여유</span>
-      <span>선택(집에서 이어 하기): ${opt.map(L => `실습 ${L.id} ${L.min}분`).join(' · ')}</span></div>
+  return `<h2>워크숍 120분 — 필수 실습 ${req}분 + 웹툰 읽기 ${used - req}분 + 여유 ${spare}분</h2>
+    <ol class="tl">${nodes.map(n => `<li class="tl-${n.cls}" title="${esc(n.title)}"><small class="tl-at">${n.at}분</small><span class="tl-dot">${n.mark}</span><span class="tl-txt"><b>${n.ep}</b><em>${n.lab}</em></span></li>`).join('')}</ol>
+    <div class="legend"><span><i class="tl-k req"></i>필수 실습(웹툰 한 화 약 ${READ_MIN}분 읽고 바로 실습)</span><span><i class="tl-k opt"></i>선택 실습(웹툰만 읽고, 실습은 집에서: ${opt.map(L => `실습 ${L.id} ${L.min}분`).join(' · ')})</span><span><i class="tl-k end"></i>MCP 연결이 막힐 때의 여유</span></div>
     <div class="toc">${LABS.map(L => `<a class="${L.required ? '' : 'opt'}" href="#lab-${L.id}">실습 ${L.id} · ${esc(L.title)}</a>`).join('')}</div>`;
 }
 

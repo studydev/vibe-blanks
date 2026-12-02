@@ -35,9 +35,9 @@ a { color: var(--blue); }
 .dot.on { border: 1.5px solid #0f6cbd; background: #0f6cbd; color: #fff; }
 .dot.plus.on { border-color: #7C5CFF; background: #7C5CFF; }
 main { max-width: 1200px; margin: 0 auto; padding: 24px 4% 64px; outline: none; }
-body:is([data-view="lab"], [data-view="labs"], [data-view="flow"], [data-view="basics"], [data-view="badges"], [data-view="record"]) main { max-width: none; padding: 0; }
+body:is([data-view="lab"], [data-view="labs"], [data-view="flow"], [data-view="basics"], [data-view="badges"], [data-view="record"], [data-view="note"]) main { max-width: none; padding: 0; }
 body[data-view="flow"] .foot { display: none; }
-body:is([data-view="lab"], [data-view="labs"], [data-view="basics"], [data-view="badges"], [data-view="record"]) { background: #f5f8fc; }
+body:is([data-view="lab"], [data-view="labs"], [data-view="basics"], [data-view="badges"], [data-view="record"], [data-view="note"]) { background: #f5f8fc; }
 .foot { text-align: center; color: var(--sub); font-size: 13px; padding: 24px 16px 40px; border-top: 1px solid var(--rule); }
 
 /* 단추 */
@@ -79,9 +79,12 @@ a.ghost { background: #fff; border: 1px solid var(--rule); color: var(--ink); }
 .lab-tile.done { background: #f3fbf5; }
 .lab-tile .big-n { width: 48px; height: 48px; border: 2px solid var(--ink); border-radius: 13px; display: grid; place-items: center; font-size: 22px; font-weight: 800; }
 .lab-tile .t { display: grid; } .lab-tile small { font-size: 12px; color: var(--sub); } .lab-tile b { font-size: 16px; line-height: 1.35; } .lab-tile em { font-style: normal; font-size: 12px; color: var(--blue); font-weight: 700; }
-.note-toc { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 14px; }
-.note-toc a { text-decoration: none; color: var(--ink); border: 1px solid var(--rule); border-radius: 99px; padding: 4px 12px; font-size: 13px; background: #fff; }
-.note-toc a[aria-current="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
+/* Tips 왼쪽 목록(코스 화면의 .cr-side·.cr-lessons 모양을 그대로 쓰고 아이콘만 둥근 칸) */
+.note-list a { grid-template-columns: 38px 1fr; }
+.note-ic { width: 38px; height: 38px; border-radius: 11px; display: grid; place-items: center; background: var(--cp-soft, #eef2f7); color: var(--cp-soft-text, #5b6475); }
+.note-ic .feat-ic { width: 20px; height: 20px; }
+.note-list a.on .note-ic { background: var(--blue); color: #fff; }
+.note-wrap .v-note { margin: 0; }
 .part-lbl { margin: 14px 0 6px; font-weight: 800; color: var(--sub); font-size: 14px; }
 .sect { margin-top: 40px; }
 .sect h2 { font-size: 22px; margin: 0 0 12px; display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }

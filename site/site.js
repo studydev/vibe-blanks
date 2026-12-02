@@ -271,8 +271,12 @@ function labs() {
       <div class="v-lab"><section class="plan">${Cards.plan().replace(/<div class="toc">[\s\S]*$/, '')}</section></div></section>`;
 }
 
+// 도현의 GitHub Tips: 다른 코스 화면처럼 왼쪽 목록(1~8화 + 에필로그) + 오른쪽 본문
 function notePage(ep) {
-  return `<nav class="note-toc">${EPS.map(e => `<a href="#/note/${e}" aria-current="${e === ep}">${e === 'E' ? '+' : e} ${esc(noteOf(e).title)}</a>`).join('')}</nav><p class="crumb"><a href="#/ep/${ep}">← ${epName(ep)} 웹툰으로</a></p><div class="v-note">${Notes.note(noteOf(ep))}</div>`;
+  const items = EPS.map(e => { const n = noteOf(e); return `<li><a class="${e === ep ? 'on' : ''}" href="#/note/${e}" ${e === ep ? 'aria-current="page"' : ''}><span class="note-ic">${Feat.icon(e)}</span><span><small>${e === 'E' ? '에필로그' : e + '화'} · ${esc(n.feat)}</small><b>${esc(n.title)}</b></span></a></li>`; }).join('');
+  return `<div class="v-course"><div class="cr-wrap note-wrap"><aside class="cr-side"><a class="cr-back" href="#/ep/${ep}">← ${epName(ep)} 웹툰으로</a><h2>도현의 GitHub Tips</h2>
+      <ol class="cr-lessons note-list">${items}</ol></aside>
+    <main class="cr-main"><div class="v-note">${Notes.note(noteOf(ep))}</div></main></div></div>`;
 }
 
 // ── 노트 서랍 ──
@@ -322,7 +326,7 @@ function route() {
   else if (kind === 'basics') { Course.home(view, 'basics'); title = `GitHub 직접 익히기 · ${title}`; }
   else if (kind === 'badges') { Course.badges(view); title = `뱃지 · ${title}`; }
   else if (kind === 'record') { Course.record(view); title = `내 기록 · ${title}`; }
-  else if (kind === 'note' && noteOf(id)) { view.innerHTML = notePage(id); title = `도현의 GitHub Tips · ${noteOf(id).title}`; }
+  else if (kind === 'note' && noteOf(id)) { view.innerHTML = notePage(id); { const l = view.querySelector('.note-list'), a = l && l.querySelector('a.on'); if (a && l.scrollWidth > l.clientWidth) l.scrollLeft = a.parentElement.offsetLeft - l.offsetLeft - 8; } title = `도현의 GitHub Tips · ${noteOf(id).title}`; }
   else view.innerHTML = home();
   document.title = title;
   setView(['lab', 'labs', 'flow', 'basics', 'badges', 'record', 'note'].includes(kind) ? kind : 'home'); pill();
