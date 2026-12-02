@@ -55,3 +55,12 @@
     .terms { margin-left: 0; order: 3; }
   }
 }
+
+/* 전문가 관점 노트(2026-12-02) */
+.v-note .note.pro header .kicker { margin: 0 0 8px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; font-size: 13px; }
+.v-note .note.pro header .kicker .lab { color: #6b7a90; font-weight: 600; }
+.v-note .note.pro header h2 { font-size: 21px; line-height: 1.45; }
+.v-note .feat-pill { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; color: #225bda; background: #e8f0fd; border-radius: 99px; padding: 3px 12px 3px 8px; }
+.v-note .feat-pill .feat-ic { width: 16px; height: 16px; }
+.v-note .pro-tips { margin: 0 0 14px; padding-left: 18px; line-height: 1.65; }
+.v-note .pro-tips li { margin: 3px 0; }

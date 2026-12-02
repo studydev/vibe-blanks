@@ -12,7 +12,7 @@ const MCP_DESC = {get_me: '연결된 내 GitHub 계정을 읽는다', create_rep
 const BASE = {pc: {app: '없음', git: '아직 없음', commits: '없음', branch: '—', ai: 'GitHub 에 손이 닿지 않음', cs: '없음'},
   gh: {account: '—', repo: '없음', issues: '없음', prs: '없음', checks: '없음', release: '없음'},
   site: {url: '없음 — 아직 나만 볼 수 있다', shows: '—'}, app: {local: {}, site: {}}};
-const ROWS = {pc: [['app', '앱'], ['git', 'git'], ['commits', '커밋'], ['branch', '가지 · 폴더'], ['ai', 'AI 의 GitHub 연결'], ['cs', '빌린 컴퓨터']],
+const ROWS = {pc: [['app', '앱'], ['git', 'git'], ['commits', '커밋'], ['branch', '브랜치 · 폴더'], ['ai', 'AI 의 GitHub 연결'], ['cs', '빌린 컴퓨터']],
   gh: [['account', '계정'], ['repo', '저장소'], ['issues', '이슈'], ['prs', 'PR'], ['checks', '검사 · 보호'], ['release', '릴리스']],
   site: [['url', '주소'], ['shows', '보이는 것']]};
 const JEJU = [{region: '제주', name: '성산일출봉', desc: '해 뜨는 분화구, 아침 일찍', kind: 'mountain', indoor: false},
@@ -72,9 +72,11 @@ function lineHtml(L, ln, isNew) {
   const s = L.steps[ln.i], nw = isNew ? ' new' : '';
   switch (ln.k) {
     case 'scene': return `<p class="line scene${nw}">${esc(L.now)}</p>`;
-    case 'step': return `<div class="line step-h${nw}" id="fl-step-${ln.i}"><span class="n">${ln.i + 1}</span><div class="t"><b>${esc(s.t)}</b>${s.min ? `<small>약 ${s.min}분</small>` : ''}</div>${scene(s.scene)}</div>`;
-    case 'me': { const a = s.asks[ln.j]; return `<div class="line${nw}"><div class="msg me"><div class="who">나 → ${esc(ai())}${a.to ? ` · ${esc(a.to)}` : ''}</div><div class="body">${ph(a.text)}</div><button type="button" class="copy" data-copy="${esc(a.text)}">복사</button></div></div>`; }
-    case 'do': return `<div class="line${nw}"><div class="call hand-me"><div class="call-h"><span class="hand">✋ 내가 직접</span></div><div class="call-t"><span class="call-do">${ph(s.do)}</span></div></div></div>`;
+    case 'step': return `<div class="line step-h${nw}" id="fl-step-${ln.i}"><span class="n">${ln.i + 1}</span><div class="t"><b>${esc(s.t)}</b></div>${scene(s.scene)}</div>`;
+    case 'me': { const a = s.asks[ln.j], all = a.pasteText ? `${a.text}\n\n${a.pasteText}` : a.text;
+      const paste = a.pasteText ? `<details class="paste" open><summary>함께 붙여 넣을 단톡방 대화 <small>${esc(a.paste.split('/').pop())}</small></summary><pre>${esc(a.pasteText)}</pre></details>` : '';
+      return `<div class="line${nw}"><div class="msg me"><div class="who">나 → ${esc(ai())}${a.to ? ` · ${esc(a.to)}` : ''}</div><div class="body">${ph(a.text)}</div>${paste}<button type="button" class="copy" data-copy="${esc(all)}">${a.pasteText ? '대화까지 복사' : '복사'}</button></div></div>`; }
+    case 'do': return `<div class="line${nw}"><div class="call hand-me"><div class="call-h"><span class="hand">✋ 내가 직접</span></div><div class="call-t"><span class="call-do">${ph(s.do)}</span>${s.dl ? ` <a class="dl" href="${esc(s.dl)}" download>⬇ 내려받기</a>` : ''}</div></div></div>`;
     case 'calls': return `<div class="line calls${nw}"><div class="who">${esc(ai())} 이 하는 일</div>${s.hands.filter(([h]) => h !== 'me').map(call).join('')}</div>`;
     case 'perm': return `<div class="line note perm${nw}"><b>🔑 이때 뜨는 권한</b>${s.perm.map(([w, what]) => `<div class="perm-r"><span>${esc(w)}</span><span>${ph(what)}</span></div>`).join('')}</div>`;
     case 'result': {
@@ -129,23 +131,28 @@ function status(L, done) {
 // ── 화면 ──
 let root = null, L = null, lines = [], line = 0, shown = 0;
 function nav() {
+  const done = (window.labsDone && window.labsDone()) || [];
   return LABS.map(X => {
     const on = X.id === L.id;
-    const head = X.ep ? `<div class="part-h">웹툰 ${epName(X.ep)} 「${esc(window.Comic ? Comic.TITLE[X.ep][0] : '')}」<small>${esc(blank(X))}</small></div>` : '<div class="part-h">시작 전<small>워크숍 전에 집에서</small></div>';
-    const steps = on ? `<ol class="steps">${X.steps.map((s, i) => `<li><button type="button" class="${doneSteps() > i ? 'seen' : ''} ${curStep() === i ? 'on' : ''}" data-fl-step="${i}"><span class="ttl">${esc(s.t)}</span>${s.min ? `<span class="when">약 ${s.min}분</span>` : ''}</button></li>`).join('')}</ol>` : '';
-    return `<li class="part">${head}<a class="lab-link ${on ? 'on' : ''} ${X.required ? '' : 'opt'}" href="#/lab/${X.id}"><span class="lab-n">실습 ${X.id}</span>${esc(X.title)}<small>${X.required ? '필수' : '선택'}${X.min ? ` · 약 ${X.min}분` : ''}</small></a>${steps}</li>`;
+    const head = X.ep ? `<div class="part-h">웹툰 ${epName(X.ep)} 「${esc(window.Comic ? Comic.TITLE[X.ep][0] : '')}」</div>` : '<div class="part-h">시작 전 · 워크숍 전에 집에서</div>';
+    const steps = on ? `<ol class="steps">${X.steps.map((s, i) => `<li><button type="button" class="${doneSteps() > i ? 'seen' : ''} ${curStep() === i ? 'on' : ''}" data-fl-step="${i}"><span class="ttl">${esc(s.t)}</span></button></li>`).join('')}</ol>` : '';
+    return `<li class="part">${head}<a class="lab-link ${on ? 'on' : ''} ${X.required ? '' : 'opt'} ${done.includes(X.id) ? 'done' : ''}" href="#/lab/${X.id}"><span class="lab-n">${X.ep && window.Feat ? `${Feat.icon(X.ep)}실습 ${X.id} · ${esc(Feat.label(X.ep))}` : `실습 ${X.id} · 준비`}</span>${esc(X.title)}${X.required ? '' : '<small>선택</small>'}${done.includes(X.id) ? '<small class="ok">✓ 마침</small>' : ''}</a>${steps}</li>`;
   }).join('');
 }
 const doneSteps = () => lines.slice(0, line + 1).filter(x => x.k === 'result').length;
 const curStep = () => { for (let k = line; k >= 0; k--) if (lines[k].i !== undefined) return lines[k].i; return -1; };
+const noteImg = ep => (window.NOTES || []).find(n => n.ep === ep)?.scene?.img;
 function head() {
-  return `<div class="ep-head"><div class="ep-top"><span class="big-n">${L.id}</span><div><small>${L.ep ? `웹툰 ${epName(L.ep)}와 이어지는 실습 · <span class="chip-blank"><i>${L.ep === 'E' ? '+' : L.ep}</i>${esc(blank(L))}</span>` : '워크숍 전 준비'}</small><h2>${esc(L.title)}</h2></div>
-    <span class="meta">${L.required ? '필수' : '선택'} · ${L.min ? `약 ${L.min}분` : esc(L.when)}</span></div></div>`;
+  const img = L.ep && noteImg(L.ep);
+  return `<div class="lab-hero"><div class="lh-t"><p class="lh-k">실습 ${L.id}${L.ep && window.Feat ? ` · ${Feat.pill(L.ep)}` : ' · 시작 전'}${L.required ? '' : ' <span class="opt">선택</span>'}</p><h2>${esc(L.title)}</h2><p class="lh-sum">${esc(L.sum || '')}</p>
+    ${L.ep ? `<p class="lh-links"><a href="#/ep/${L.ep}">📖 웹툰 ${epName(L.ep)} 다시 보기</a><a href="${noteLink(L.ep)}" data-note="${L.ep}">📒 도현의 GitHub Tips</a></p>` : ''}</div>
+    ${img ? `<figure class="lh-img"><img src="${A(img)}" alt="웹툰 ${epName(L.ep)}에서 도현이 방법을 알려 주는 장면"></figure>` : ''}</div>`;
 }
 function render(scroll = true) {
   const chat = root.querySelector('#fl-chat');
   chat.innerHTML = head() + lines.slice(0, line + 1).map((ln, k) => lineHtml(L, ln, k > shown)).join('');
   shown = line;
+  if (line >= lines.length - 1 && window.onFlowDone) window.onFlowDone(L.id);   // 목차의 ✓ 마침이 바로 보이게 먼저
   root.querySelector('#fl-nav').innerHTML = nav();
   root.querySelector('#fl-status').innerHTML = status(L, doneSteps());
   const last = line >= lines.length - 1;
@@ -154,13 +161,11 @@ function render(scroll = true) {
   root.querySelector('[data-fl="all"]').disabled = last;
   root.querySelector('[data-fl="prev"]').disabled = line === 0;
   store.line[L.id] = line; save();
-  if (last && window.onFlowDone) window.onFlowDone(L.id);
   if (scroll) chat.lastElementChild?.scrollIntoView({block: 'nearest', behavior: 'smooth'});
 }
 function go(to) { line = Math.max(0, Math.min(lines.length - 1, to)); render(); }
 function view(id) {
-  return `<div class="v-flow"><div class="band"><span>직접 해 보기 <b>「주말 어디갈까」</b></span><span>내가 한 말 → AI 가 한 일 → 바뀐 결과 <i>내 AI 도구로 그대로 따라 하기</i></span></div>
-    <div class="layout"><nav class="episodes" aria-label="실습 목차"><ol id="fl-nav"></ol></nav>
+  return `<div class="v-flow"><div class="layout"><nav class="episodes" aria-label="실습 목차"><ol id="fl-nav"></ol></nav>
       <section class="chat-wrap" aria-label="실습 진행"><div id="fl-chat" class="chat" aria-live="polite"></div>
         <div class="controls"><button type="button" class="ghost" data-fl="prev">◀ 이전 단계</button><span id="fl-progress" class="progress"></span><button type="button" class="ghost" data-fl="all">끝까지 펼치기</button><button type="button" class="primary" data-fl="next">다음 ▶</button></div></section>
       <aside class="status" id="fl-status" aria-label="지금 상태"></aside></div></div>`;

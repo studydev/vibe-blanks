@@ -47,7 +47,7 @@ const CAST = [
 ];
 function home() {
   const blank = ep => `<a class="blk ${isRead(ep) ? 'on' : ''} ${ep === 'E' ? 'plus' : ''}" href="#/ep/${ep}">
-      <span class="no">${ep === 'E' ? '+' : ep}</span><span class="nm">${esc(blankName(ep))}</span><span class="fn">${esc(FEATURE[ep])}</span>
+      <span class="no">${Feat.icon(ep)}</span><span class="nm">${esc(blankName(ep))}</span><span class="fn">${esc(Feat.label(ep))}</span>
       <span class="ep">${epName(ep)} 「${esc(Comic.TITLE[ep][0])}」</span>${isRead(ep) ? '<span class="ok">✓ 채움</span>' : ''}</a>`;
   const next = EPS.find(e => !isRead(e)) || '1';
   const quote = (LINES['3-8'] || []).find(b => b.k === 'say') || {t: ''};
@@ -57,7 +57,7 @@ function home() {
         <div class="hero-copy"><p>AI 에게 말로 앱을 만드는 건 이제 어렵지 않습니다.</p><p>그런데 바이브 코딩에는 아무도 말해 주지 않는 빈칸이 있습니다.</p>
           <p>잘 되던 버전이 사라지고, 파일은 집 PC 에만 있고, 대화창을 새로 열면 AI 는 어제 일을 모릅니다.</p>
           <p>「주말 어디갈까」를 만드는 서윤의 열흘을 웹툰으로 따라가 보세요.</p></div>
-        <div class="hero-actions"><a class="primary" href="#/ep/${next}">${state.read.length ? '이어서 읽기' : '1화부터 읽기'}</a><a class="ghost" href="#/labs">실습 바로 하기</a><a class="ghost" href="weekend-places-kit.zip" download>시작 키트</a></div>
+        <div class="hero-actions"><a class="primary" href="#/ep/${next}">${state.read.length ? '이어서 읽기' : '1화부터 읽기'}</a><a class="ghost" href="#/labs">실습 바로 하기</a></div>
         <p class="hero-note">책장처럼 넘기며 웹툰 한 화를 읽고, 그 화의 실습을 내 AI 도구로 따라 합니다. 혼자서 할 수 있게 짰습니다.</p></div>
       <figure class="hero-webtoon"><img src="img/cut/ep3-08.webp" alt="브런치 식당에서 각자 휴대폰으로 앱을 여는 네 친구"><figcaption><b>“${esc(quote.t.replace(/\n/g, ' '))}”</b><span>친구의 한마디가 다음 기능이 된다.</span></figcaption></figure>
     </section>
@@ -68,7 +68,7 @@ function home() {
       <div class="blks one">${blank('E')}</div></section>
     <section class="sect"><h2>등장인물</h2><div class="cast">${CAST.map(([k, n, who, role]) => `<div class="person">${k === 'ai' ? '<span class="face ai">✦</span>' : `<img class="face" style="--c:var(--${k})" src="img/ref/char-${k}-face.webp" alt="">`}<div><b>${n}</b><p>${esc(who)}</p><small>${esc(role)}</small></div></div>`).join('')}</div>
       <p class="motto">방법은 도현이, 손은 AI 가, 결정은 서윤이.</p></section>
-    <section class="sect how"><h2>이렇게 진행해요</h2><ol class="how-steps"><li><span>01</span><b>웹툰 한 화</b>약 2분. 서윤이 바이브 코딩으로 앱을 만들다 막힌 순간과, 그걸 풀어 가는 이야기</li><li><span>02</span><b>직접 해 보기</b>서윤이 바이브 코딩하듯 나도 AI 도구에게 따라서 해 보기</li><li><span>03</span><b>📒 도현의 GitHub Tips</b>궁금하면 정확한 설명. 나중에 펼쳐 봐도 된다</li></ol>
+    <section class="sect how"><h2>이렇게 진행해요</h2><ol class="how-steps"><li><span>01</span><b>웹툰 한 화</b>약 2분. 서윤이 바이브 코딩으로 앱을 만들다 막힌 순간과, 그걸 풀어 가는 이야기</li><li><span>02</span><b>직접 해 보기</b>서윤이 바이브 코딩하듯 나도 AI 도구에게 따라서 해 보기</li><li><span>03</span><b>📒 도현의 GitHub Tips</b>현업 개발자 도현이 정리한 정확한 개념과 실무 팁</li></ol>
       <p><a href="#/labs">실습 전체와 120분 시간표 →</a></p></section>`;
 }
 
@@ -77,20 +77,18 @@ function home() {
 const ITEMS = EPS.flatMap(ep => [...SHOTS.filter(s => s.id.split('-')[0] === ep).map(s => ({ep, kind: 'cut', s})), {ep, kind: 'end-l'}, {ep, kind: 'end-r'}]);
 const blankBox = ep => `<i>${ep === 'E' ? '+' : ep}</i>`;
 function endLeft(ep) {
-  const n = noteOf(ep), say = n.lines.find(b => b.who === 'dohyun') || n.lines[0];
+  const n = noteOf(ep);
   if (ep === 'E') return `<div class="end-in"><p class="end-k">에필로그 끝</p><p class="end-lbl">바이브 코딩의 빈칸, 다 채웠다</p>
     <div class="end-all">${EPS.map(e => `<span class="${isRead(e) || e === 'E' ? 'on' : ''}">${blankBox(e)}<b>${esc(blankName(e))}</b></span>`).join('')}</div>
     <button type="button" class="btn note-btn" data-open-note="E">📒 도현의 GitHub Tips — ${esc(n.title)}</button></div>`;
   return `<div class="end-in"><p class="end-k">${epName(ep)} 끝</p><p class="end-lbl">이번 화에서 채운 빈칸</p>
-    <div class="end-blank">${blankBox(ep)}<b>${esc(blankName(ep))}</b><small>${esc(FEATURE[ep])}</small></div>
-    <figure class="end-say"><img src="img/ref/char-dohyun-face.webp" alt=""><blockquote>${esc(say.t.replace(/\*\*/g, '').replace(/\n/g, ' '))}</blockquote></figure>
-    <p class="end-what">정확히는 — <b>${esc(n.title)}</b></p>
+    <div class="end-blank"><i>${Feat.icon(ep)}</i><b>${esc(blankName(ep))}</b><small>${esc(Feat.label(ep))}</small></div>
+    <figure class="end-say"><img src="img/ref/char-dohyun-face.webp" alt=""><blockquote>${esc(n.learned)}</blockquote></figure>
     <button type="button" class="btn note-btn" data-open-note="${ep}">📒 도현의 GitHub Tips 펼치기</button></div>`;
 }
 function endRight(ep) {
   const L = labOf(ep), next = EPS[EPS.indexOf(ep) + 1];
-  return `<div class="end-in"><p class="end-k">직접 해 보기</p><h3>실습 ${L.id}<br>${esc(L.title)}</h3>
-    <p class="end-chips"><span class="${L.required ? 'req' : ''}">${L.required ? '필수' : '선택'}</span><span>약 ${L.min}분</span></p>
+  return `<div class="end-in"><p class="end-k">직접 해 보기 · ${esc(Feat.label(ep))}</p><h3>실습 ${L.id}<br>${esc(L.title)}</h3>
     <ol class="end-steps">${L.steps.map(s => `<li>${esc(s.t)}</li>`).join('')}</ol>
     <a class="btn primary" href="#/lab/${L.id}">실습 ${L.id} 시작 →</a>
     <p class="end-next">${next ? `실습을 마치면 다음 장으로 — ${epName(next)} 「${esc(Comic.TITLE[next][0])}」` : '<a href="#/">처음으로 — 다 채운 빈칸 보기</a>'}</p></div>`;
@@ -98,7 +96,7 @@ function endRight(ep) {
 const pageHtml = (it, k) => `<section class="bk-page ${it.kind}" data-k="${k}" data-ep="${it.ep}" hidden>${it.kind === 'cut' ? Comic.panel(it.s) : it.kind === 'end-l' ? endLeft(it.ep) : endRight(it.ep)}<span class="bk-folio">${k + 1}</span></section>`;
 
 function bookView() {
-  return `<section class="ep-head bk-head"><p class="eyebrow" id="bk-part"></p><h1 id="bk-title"></h1><span class="chip-blank" id="bk-blank"></span></section>
+  return `<section class="ep-head bk-head"><p class="eyebrow" id="bk-part"></p><h1 id="bk-title"></h1><span class="feat-pill" id="bk-blank"></span></section>
     <div class="book">
       <div class="bk-stage v-comic" id="bk-stage" tabindex="0" aria-roledescription="만화책" aria-label="웹툰. 왼쪽·오른쪽 화살표 키나 화면 왼쪽·오른쪽을 눌러 넘깁니다.">${ITEMS.map(pageHtml).join('')}</div>
       <div class="bk-bar"><button type="button" class="bk-nav" data-turn="-1"><span aria-hidden="true">‹</span> 앞 장</button><span class="bk-mid"><button type="button" class="bk-play" id="bk-play" aria-pressed="false" title="대사 듣기 (스페이스)"><span class="ic">▶</span><span class="tx">듣기</span></button><label class="bk-rate" title="재생 속도">속도 <input type="range" id="bk-rate" min="0.75" max="2" step="0.05"><output id="bk-rate-v"></output></label><span class="bk-count" id="bk-count" aria-live="polite"></span></span><button type="button" class="bk-nav" data-turn="1">다음 장 <span aria-hidden="true">›</span></button></div>
@@ -148,7 +146,7 @@ const Book = (() => {
     const v = visible(cur), ep = pages[cur].dataset.ep;
     document.getElementById('bk-part').textContent = PART[ep];
     document.getElementById('bk-title').textContent = `${epName(ep)} 「${Comic.TITLE[ep][0]}」`;
-    document.getElementById('bk-blank').innerHTML = `${blankBox(ep)}${esc(blankName(ep))} · ${esc(FEATURE[ep])}`;
+    document.getElementById('bk-blank').innerHTML = `${Feat.icon(ep)}<span>${esc(blankName(ep))} · ${esc(Feat.label(ep))}</span>`;
     document.getElementById('bk-count').textContent = `${epName(ep)} · ${v.map(k => k + 1).join('–')} / ${pages.length}쪽`;
     document.getElementById('bk-progress').style.width = `${((v.at(-1) + 1) / pages.length) * 100}%`;
     document.querySelector('[data-turn="-1"]').disabled = cur === 0;
@@ -265,10 +263,9 @@ const Player = (() => {
 window.Player = Player;
 
 function labs() {
-  const tile = L => `<a class="lab-tile ${L.required ? '' : 'opt'} ${state.labs.includes(L.id) ? 'done' : ''}" href="#/lab/${L.id}"><span class="big-n">${L.id}</span>
-    <span class="t"><small>${L.ep ? `웹툰 ${epName(L.ep)} · ${esc(blankName(L.ep))}` : '시작 전'}</small><b>${esc(L.title)}</b><em>${L.required ? '필수' : '선택'} · ${L.min ? `약 ${L.min}분` : esc(L.when)}${state.labs.includes(L.id) ? ' · ✓ 마침' : ''}</em></span></a>`;
-  return `<div class="v-flow"><div class="band"><span>직접 해 보기 <b>「주말 어디갈까」</b></span><span>내가 한 말 → AI 가 한 일 → 바뀐 결과 <i>내 AI 도구로 그대로 따라 하기</i></span></div></div>
-    <section class="labs-page"><p class="eyebrow"><i></i>실습</p><h1>웹툰 한 화, 실습 하나</h1>
+  const tile = L => `<a class="lab-tile ${L.required ? '' : 'opt'} ${state.labs.includes(L.id) ? 'done' : ''}" href="#/lab/${L.id}"><span class="big-n">${L.ep ? Feat.icon(L.ep) : '0'}</span>
+    <span class="t"><small>실습 ${L.id} · ${L.ep ? esc(Feat.label(L.ep)) : '준비'}${L.required ? '' : ' · 선택'}${state.labs.includes(L.id) ? ' · ✓ 마침' : ''}</small><b>${esc(L.title)}</b><em>${esc(L.sum || '')}</em></span></a>`;
+  return `<section class="labs-page"><p class="eyebrow"><i></i>실습</p><h1>웹툰 한 화, 실습 하나</h1>
       <p class="lead">서윤이 바이브 코딩하듯 나도 AI 도구에게 따라서 해 봅니다. 실습 0 은 워크숍 전에 집에서, 필수 실습만으로 120분 안에 끝나게 짰습니다.</p>
       <div class="lab-grid">${LABS.map(tile).join('')}</div>
       <div class="v-lab"><section class="plan">${Cards.plan().replace(/<div class="toc">[\s\S]*$/, '')}</section></div></section>`;
@@ -298,7 +295,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeNote();
 document.addEventListener('click', e => {
   const n = e.target.closest('[data-open-note], a[data-note]');
   if (n) { e.preventDefault(); openNote(n.dataset.openNote || n.dataset.note); return; }
-  const d = e.target.closest('[data-lab-done]');
+  const d = null && e.target.closest('[data-lab-done]');
   if (d) { const id = d.dataset.labDone, on = !state.labs.includes(id); mark('labs', id, on); d.classList.toggle('done', on); d.textContent = on ? '✓ 마쳤어요' : '실습을 마쳤어요'; }
 });
 
@@ -318,9 +315,9 @@ function route() {
     Book.go(id); dots(); setView('book'); return;
   }
   view.dataset.view = '';
-  if (kind === 'lab' && Course.has('vibe', id)) { Course.lesson(view, 'vibe', id); title = `실습 ${id} · ${Course.title('vibe', id)}`; }
-  else if (kind === 'flow' && LABS.some(L => L.id === id)) { view.innerHTML = Flow.view(id); Flow.mount(view, id); title = `대화로 따라 하기 · 실습 ${id}`; }
-  else if (kind === 'labs') { Course.home(view, 'vibe'); title = `바이브 코딩 실습 · ${title}`; }
+  if (kind === 'flow' && LABS.some(L => L.id === id)) { location.replace(`#/lab/${id}`); return; }   // 예전 주소: 실습 화면은 하나로 합쳤다(2026-12-02)
+  if (kind === 'lab' && LABS.some(L => L.id === id)) { view.innerHTML = Flow.view(id); Flow.mount(view, id); title = `실습 ${id} · ${LABS.find(L => L.id === id).title}`; }
+  else if (kind === 'labs') { view.innerHTML = labs(); title = `바이브 코딩 실습 · ${title}`; }
   else if (kind === 'basics' && id && Course.has('basics', id)) { Course.lesson(view, 'basics', id); title = `${Course.title('basics', id)} · GitHub 직접 익히기`; }
   else if (kind === 'basics') { Course.home(view, 'basics'); title = `GitHub 직접 익히기 · ${title}`; }
   else if (kind === 'badges') { Course.badges(view); title = `뱃지 · ${title}`; }
@@ -332,6 +329,9 @@ function route() {
   if (location.hash !== '' && location.hash !== '#/') { window.scrollTo(0, 0); view.focus({preventScroll: true}); }
   dots();
 }
+// 실습은 대화를 끝까지 펼치면 마친 것으로 친다(체크리스트 없음 — 2026-12-02 사용자). 뱃지·진행률도 여기서 켠다.
+window.labsDone = () => state.labs;
+window.onFlowDone = id => { if (!state.labs.includes(id)) { mark('labs', id); Course.complete('vibe', id); pill(); } };
 window.addEventListener('hashchange', route);
 route();
 })();

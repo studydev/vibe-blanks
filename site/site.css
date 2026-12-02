@@ -229,3 +229,17 @@ a.ghost { background: #fff; border: 1px solid var(--rule); color: var(--ink); }
   .bk-bar { flex-wrap: wrap; } .bk-mid { order: -1; width: 100%; } .bk-rate input { width: 90px; }
   .drawer-b .grid { grid-template-columns: 1fr; }
 }
+
+/* 기능 표시(2026-12-02): 점선 칩·번호 상자 대신 아이콘 + "Git · commit" */
+.feat-ic { width: 18px; height: 18px; flex: none; }
+.feat-pill { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; color: var(--blue); background: var(--blue-soft); border-radius: 99px; padding: 3px 12px 3px 8px; line-height: 1.4; }
+.feat-pill .feat-ic { width: 16px; height: 16px; }
+.blk { border: 1px solid var(--rule); }
+.blk .no { border: 0; background: var(--blue-soft); color: var(--blue); }
+.blk .no .feat-ic { width: 20px; height: 20px; }
+.blk.on .no { background: var(--blue); color: #fff; }
+.end-blank i .feat-ic { width: 8cqw; height: 8cqw; }
+.lab-tile.opt { border-style: solid; }
+.lab-tile .big-n { border: 0; background: var(--blue-soft); color: var(--blue); }
+.lab-tile .big-n .feat-ic { width: 24px; height: 24px; }
+.lab-tile em { color: var(--sub); font-weight: 500; font-size: 13px; }

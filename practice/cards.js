@@ -45,7 +45,7 @@ function scene(sc) {
 // 겉: 웹툰 장면 · AI 에게(입력) · 내 손(짧게) · 이때 뜨는 권한 · 이렇게 되면 성공(기대 결과)
 // 접힘(자세히): 내 손 자세히, AI 가 쓰는 손, 볼 것, 참고, 도구별 설정 — 나중에 펼쳐서 배우는 용도
 function step(s) {
-  const asks = (s.asks || []).map(a => `<div class="ask"><div class="ask-h">AI 에게${a.to ? ` <span class="to">${esc(a.to)}</span>` : ''}<button type="button" data-copy="${esc(a.text)}">복사</button></div><p>${ph(a.text)}</p></div>`).join('');
+  const asks = (s.asks || []).map(a => `<div class="ask"><div class="ask-h">AI 에게${a.to ? ` <span class="to">${esc(a.to)}</span>` : ''}<button type="button" data-copy="${esc(a.pasteText ? `${a.text}\n\n${a.pasteText}` : a.text)}">복사</button></div><p>${ph(a.text)}</p>${a.pasteText ? `<pre class="paste">${esc(a.pasteText)}</pre>` : ''}</div>`).join('');
   const doBox = s.do ? `<div class="do">${ph(s.do)}</div>` : '';
   const perm = s.perm ? `<div class="perm"><div class="perm-h">이때 뜨는 권한</div>${s.perm.map(([w, what]) => `<div class="perm-r"><b>${esc(w)}</b><span>${ph(what)}</span></div>`).join('')}</div>` : '';
   const more = [];

@@ -178,6 +178,7 @@ window.Course = {
   lesson: (el, cid, id) => render(el, () => lessonView(cid, id)),
   home: (el, cid) => render(el, () => courseHome(COURSES[cid])),
   badges: el => render(el, badges), record: el => render(el, record),
+  complete: (cid, id) => { const ls = COURSES[cid].lessons().find(x => x.id === id); if (!ls) return; ls.steps.forEach(s => { st.done[s.key] = 1; }); save(); },
   overall, progress: cid => progress(COURSES[cid]), has: (cid, id) => COURSES[cid].lessons().some(x => x.id === id),
   title: (cid, id) => COURSES[cid].lessons().find(x => x.id === id)?.t || '',
 };

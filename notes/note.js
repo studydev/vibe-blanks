@@ -10,30 +10,20 @@ const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(
 const fmt = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\n/g, ' ');
 const cut = id => { const [e, k] = id.split('-'); return `${e === 'E' ? '에필로그' : e + '화'} ${NUM[k - 1]}`; };
 
+// 전문가 관점(2026-12-02 사용자): 실습과 겹치는 "AI 에게·손·조심"은 빼고, 한 줄 정리 · 정확히는 · 실무 팁 · 명령어와 문서만.
 function note(n) {
-  const lanes = Object.entries(LANES).map(([k, label]) => {
-    const w = n.where.find(x => x[0] === k);
-    return `<div class="lane ${k} ${w ? 'on' : ''}"><b>${esc(w && w[2] || label)}</b>${w ? esc(w[1]) : '—'}</div>`;
-  }).join('');
-  const asks = n.askSteps.map(s => (s.do ? `<div class="ask" style="border-color:#f2c79b"><small>${esc(s.t)} — 내 손</small>${esc(s.do)}</div>` : '') + s.asks.map(a => `<div class="ask"><small>${esc(s.t)} — AI 에게</small>${esc(a.text)}</div>`).join('')).join('');
-  return `<article class="note" id="note-${n.ep}">
-    <header><span class="blank"><i>${n.ep === 'E' ? '+' : n.ep}</i>${esc(n.blank.replace(/^(빈칸 \d · |\+ )/, ''))}</span><h2>${esc(n.title)}</h2><div class="terms">${n.term.map(([k, e]) => `<span>${esc(k)}<i>${esc(e)}</i></span>`).join('')}</div></header>
+  const feat = window.Feat ? Feat.pill(n.ep) : `<span>${esc(n.prod)} · ${esc(n.feat)}</span>`;
+  return `<article class="note pro" id="note-${n.ep}">
+    <header><p class="kicker">${feat}<span class="lab">실습 ${esc(n.lab)} · ${esc(n.title)}</span></p><h2>${esc(n.learned)}</h2></header>
     <div class="grid">
       <figure class="webtoon"><img src="${A(n.scene.img)}" alt="" loading="lazy"><figcaption><span class="cap">웹툰에서는</span>${n.lines.map(b => `<p class="${b.k === 'nar' ? 'nar' : ''}">${b.who ? `<b>${NAME[b.who]}</b> ` : ''}${fmt(b.t)} <span class="cap">${cut(b.id)}</span></p>`).join('')}</figcaption></figure>
       <div>
         <h3>정확히는</h3><p class="what">${esc(n.what)}</p>
-        <h3>어디서 일어나나</h3><div class="lanes">${lanes}</div>
-        <h3>내가 정할 것</h3><p class="decide">${esc(n.decide)}</p>
-        <a class="go" href="${labLink(n.lab)}">직접 해 보기 — 실습 ${n.lab} →</a>
+        <h3>실무 팁</h3><ul class="pro-tips">${n.pro.map(t => `<li>${esc(t)}</li>`).join('')}</ul>
+        <h3>명령어 · 문서</h3><p class="links">${[...n.cmds.map(c => `<code>${esc(c)}</code>`), ...n.links.map(([l, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(l)}</a>`)].join(' · ')}</p>
+        <a class="go" href="${labLink(n.lab)}">실습 ${n.lab} 하러 가기 →</a>
       </div>
     </div>
-    <details class="more"><summary>펼쳐서 배우기 — AI 에게 · 손 · 조심 · 더 알아보기</summary>
-      <h4>AI 에게 이렇게</h4>${asks}
-      <h4>그때 AI 가 쓰는 손</h4><div class="hands">${n.hands.map(([h, w]) => `<span class="hand h-${h}"><b>${HANDS[h]}</b>${esc(w)}</span>`).join('')}</div>
-      <h4>이럴 땐 조심</h4><ul>${n.care.map(c => `<li>${esc(c)}</li>`).join('')}</ul>
-      ${n.beyond ? `<h4>더 나아가기</h4><ul>${n.beyond.map(c => `<li>${esc(c)}</li>`).join('')}</ul>` : ''}
-      <h4>더 알아보기</h4><p class="links">${[...n.cmds.map(c => `<code>${esc(c)}</code>`), ...n.links.map(([l, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(l)}</a>`)].join(' · ')}</p>
-    </details>
   </article>`;
 }
 window.Notes = {note, setAsset: fn => { A = fn; }, setLabLink: fn => { labLink = fn; }};

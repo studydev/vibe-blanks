@@ -50,6 +50,7 @@
 .panel.bands { aspect-ratio: 2 / 3; display: flex; flex-direction: column; gap: 1.2cqw; background: #fff; }
 .panel.bands > img { width: 100%; flex: 1; min-height: 0; object-fit: cover; object-position: center; }
 .lbl.pill { background: #fff; color: #1d2433; border-radius: 99px; padding: .8cqw 2.4cqw; font-size: 3.2cqw; box-shadow: 0 .5cqw 1.4cqw rgba(20, 40, 80, .18); }
+.lbl.q { font-size: 7cqw; color: #2f7fd1; font-weight: 800; }  /* 2화 ③ 생각 구름 가운데 물음표 */
 
 /* ── 말풍선 종류 (03-asset-bible 8절). comic.html 이 art/lines.js 의 글을 컷 위에 얹는다. 꼬리는 JS 가 SVG 로 그린다. ── */
 .panel { aspect-ratio: 2 / 3; overflow: hidden; }
