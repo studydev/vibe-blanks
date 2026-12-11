@@ -58,7 +58,8 @@ export async function launch({width = 1440, height = 900, args = [], blockNetwor
     out.write(JSON.stringify({id: n, method, params, ...(sessionId ? {sessionId} : {})}) + '\0');
   });
   const exited = new Promise(resolve => child.on('exit', resolve));
-  const {targetId} = await send('Target.createTarget', {url: 'about:blank', width, height});
+  // 정식 Chrome(새 headless)은 기존 창의 탭에 크기를 주면 거부한다("Target position can only be set for new windows", CI 실측) → 크기 없이 만들고 아래 Emulation 으로 맞춘다
+  const {targetId} = await send('Target.createTarget', {url: 'about:blank', width, height}).catch(() => send('Target.createTarget', {url: 'about:blank'}));
   const {sessionId} = await send('Target.attachToTarget', {targetId, flatten: true});
   const cmd = (method, params) => send(method, params, sessionId);
   const logs = [];
