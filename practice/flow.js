@@ -90,7 +90,7 @@ function lineHtml(L, ln, isNew) {
     case 'perm': return `<div class="line note perm${nw}">${fold(ln, `<b>🔑 이때 뜨는 권한</b>${s.perm.map(([w, what]) => `<div class="perm-r"><span>${esc(w)}</span><span>${ph(what)}</span></div>`).join('')}`)}</div>`;
     case 'result': {
       const more = [];
-      if (s.me) more.push(`<p><b>내 손</b> ${ph(s.me).replace(/\n/g, '<br>')}</p>`);
+      if (s.me) more.push(`<p><b>직접</b> ${ph(s.me).replace(/\n/g, '<br>')}</p>`);
       if (s.watch) more.push(`<p><b>볼 것</b> ${ph(s.watch)}</p>`);
       if (s.note) more.push(`<p><b>참고</b> ${esc(s.note)}</p>`);
       for (const [l, c] of s.code || []) more.push(`<div class="lbl">${esc(l)}</div><pre class="code">${ph(c)}</pre>`);
@@ -131,7 +131,7 @@ function status(L, done) {
   const tab = store.tab === 'site' ? 'site' : 'local';
   const appChanged = changed.has(`app.${tab}`);
   return `<details open class="fl-status" data-lab="${L.id}" data-done="${doneAttr}"><summary>지금 어디에 무엇이 있나</summary>
-    <div class="hands-legend"><span class="hand">파일</span><span class="hand">터미널</span><span class="hand hand-mcp">MCP</span><span class="hand hand-me">내 손</span></div>
+    <div class="hands-legend"><span class="hand">파일</span><span class="hand">터미널</span><span class="hand hand-mcp">MCP</span><span class="hand hand-me">직접</span></div>
     <div class="places">${place('pc', '💻', '내 컴퓨터')}<div class="wire">git push ↑ · git pull ↓</div>${place('gh', '☁️', 'GitHub', st.gh.repo === '없음' ? ' <span class="tag off">저장소 전</span>' : '')}<div class="wire">main → Pages</div>${place('site', '🌐', '공개 사이트')}</div>
     <div class="preview"><div class="preview-tabs" role="tablist"><button type="button" role="tab" data-fl-tab="local" aria-selected="${tab === 'local'}">내 컴퓨터에서 보이는 앱</button><button type="button" role="tab" data-fl-tab="site" aria-selected="${tab === 'site'}">친구가 보는 앱</button></div>
       <div class="phone ${appChanged ? 'changed' : ''}">${miniApp(st.app[tab], tab)}</div></div>
@@ -168,7 +168,7 @@ function stages(L) {
 function head() {
   const img = L.ep && noteImg(L.ep);
   return `<div class="lab-hero"><div class="lh-t"><p class="lh-k">실습 ${L.id}${L.ep && window.Feat ? ` · ${Feat.pill(L.ep)}` : ' · 시작 전'}${L.required ? '' : ' <span class="opt">선택</span>'}</p><h2>${esc(L.title)}</h2><p class="lh-sum">${esc(L.sum || '')}</p>
-    ${L.ep ? `<p class="lh-links"><a href="#/ep/${L.ep}">📖 웹툰 ${epName(L.ep)} 다시 보기</a><a href="${noteLink(L.ep)}" data-note="${L.ep}">📒 도현의 GitHub Tips</a></p>` : ''}</div>
+    ${L.ep ? `<p class="lh-links"><a href="#/ep/${L.ep}">📖 웹툰 ${epName(L.ep)} 다시 보기</a><a href="${noteLink(L.ep)}" data-note="${L.ep}">📒 도현의 GitHub Tips</a></p>` : '<p class="lh-links"><a href="#/prep">🧭 사전 준비 페이지 — 그림과 이유로 보기</a></p>'}</div>
     ${img ? `<figure class="lh-img"><img src="${A(img)}" alt="웹툰 ${epName(L.ep)}에서 도현이 방법을 알려 주는 장면"></figure>` : ''}</div>${focusBox(L)}${stages(L)}`;
 }
 function render(scroll = true) {

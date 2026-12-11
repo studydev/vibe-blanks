@@ -86,5 +86,48 @@ function fill(text, vals = {}, html = false, esc = s => s) {
     return `<mark class="ph ${mine ? 'fill' : 'dflt'}" title="${esc(label)}">${esc(own[label])}</mark>`;
   });
 }
-window.WORK = {DICT, word, FOCUS, BLANKS, MINE, QUIZ, QUEST, fill};
+// 7. 사전 준비 페이지(#/prep) — 처음 GitHub 을 쓰는 사람 기준. who: me = 직접, ai = AI 에게 맡기고 승인은 직접
+const PREP = {
+  why: '현장에서 가입·설치를 하면 이메일 인증과 와이파이 때문에 20~30분이 그냥 사라집니다. 집에서 30분만 미리 해 두면, 워크숍에서는 만드는 데만 집중할 수 있어요.',
+  steps: [
+    {id: 'account', icon: '👤', who: 'me', min: 5, t: 'GitHub 계정 만들기 (또는 확인)',
+      why: '내 작업을 올려 둘 "내 공간"입니다. 저장소와 공개 주소(아이디.github.io)가 모두 이 계정에 붙어요.',
+      how: ['계정이 없다면: github.com/signup → 이메일·비밀번호·아이디 입력 → 이메일로 온 숫자 코드 입력', '계정이 있다면: 로그인이 되는지, 비밀번호가 기억나는지 확인. 2단계 인증을 켜 두었다면 인증 앱이 있는 휴대폰을 챙기기', '아이디는 공개 주소에 그대로 들어가요(예: hong-gildong.github.io). 회사 사람이 봐도 괜찮은 이름으로'],
+      link: ['GitHub 가입하기', 'https://github.com/signup'], done: 'github.com 오른쪽 위에 내 프로필 동그라미가 보인다'},
+    {id: 'email', icon: '✉️', who: 'me', min: 2, t: '이메일 가리기',
+      why: '실습 저장소는 누구나 볼 수 있어요. 저장할 때마다 기록에 이메일이 찍히는데, 진짜 이메일 대신 GitHub 이 주는 가림 주소가 찍히게 합니다.',
+      how: ['github.com → 오른쪽 위 프로필 → Settings → 왼쪽 Emails', '"Keep my email addresses private" 에 체크', '바로 아래 보이는 …@users.noreply.github.com 주소를 복사해 메모장에 붙여 두기(실습 1 에서 씁니다)'],
+      link: ['이메일 설정 열기', 'https://github.com/settings/emails'], done: 'noreply 주소를 메모해 두었다'},
+    {id: 'tool', icon: '🤖', who: 'me', min: 10, t: 'AI 코딩 도구 하나 준비',
+      why: '이 워크숍에서 코드는 AI 가 씁니다. 나는 말로 시키고, AI 가 하려는 일을 읽고 승인하고, 결정해요. 셋 중 하나만 있으면 됩니다.',
+      choices: [['GitHub Copilot', 'VS Code 안에서 · GitHub 계정으로 바로 로그인 · 무료 플랜이 있어 처음이면 추천'], ['Claude Code', 'Claude 유료 요금제가 필요해요'], ['Codex', 'ChatGPT 요금제가 필요해요']],
+      how: ['Copilot 이라면: code.visualstudio.com 에서 VS Code 설치 → 왼쪽 아래 사람 모양 → GitHub 로 로그인 → 위쪽 채팅 아이콘으로 채팅 열기 → 채팅 아래 모드를 Agent(에이전트)로', '바탕화면에 빈 폴더 하나 만들기(예: vibe-workshop) → 그 폴더를 AI 도구로 열기(VS Code: File → Open Folder)', '회사 컴퓨터는 설치가 막혀 있을 수 있어요. 가능하면 개인 노트북으로'],
+      link: ['VS Code 받기', 'https://code.visualstudio.com/'], done: '채팅창에 "안녕" 이라고 쓰면 AI 가 답한다'},
+    {id: 'git', icon: '🧰', who: 'ai', min: 5, t: 'git · gh 설치 — AI 에게 맡기기',
+      why: 'git 은 "저장 기록"을 남기는 도구, gh 는 GitHub 과 이야기하는 도구예요. 설치 방법을 몰라도 AI 에게 시키면 됩니다. 처음으로 AI 의 승인 창을 만나는 단계예요.',
+      ask: 'git 이랑 GitHub CLI(gh)가 깔려 있는지 보고, 없으면 설치해 줘. 명령을 실행하기 전에 무슨 명령인지 먼저 쉽게 설명해 줘.',
+      how: ['AI 가 "이 명령을 실행할까요?" 하고 물으면, 무엇을 설치하는지 읽고 허용', '컴퓨터 비밀번호(관리자 비밀번호)를 물으면 직접 입력. 채팅창에는 절대 쓰지 않기', '무슨 명령인지 모르겠으면 "이 명령이 뭐 하는 거야?" 라고 물어보기'],
+      done: 'AI 가 git version … , gh version … 두 줄을 보여 준다'},
+    {id: 'login', icon: '🔑', who: 'ai', min: 3, t: 'GitHub 에 연결 — AI 가 열고, 허용은 직접',
+      why: 'AI 가 내 GitHub 에 저장소를 만들고 올리려면 "출입증"이 필요해요. 출입증 발급은 브라우저에서 내가 직접 허용합니다.',
+      ask: 'GitHub CLI 로 내 GitHub 계정에 로그인해 줘. 나중에 자동 검사 파일도 올릴 수 있게 workflow 권한도 같이 받아 줘.',
+      how: ['AI 가 보여 주는 8자리 코드를 복사 → 브라우저가 열리면 코드 붙여 넣기 → Authorize(허용)', '출입증(토큰)은 gho_ 로 시작하는 긴 비밀 글자예요. "토큰 보여 줘" 라고 하지 않고, 어디에도 붙여 넣지 않기'],
+      done: '"로그인 상태 보여 줘" → 내 아이디와 Logged in 이 보인다'},
+    {id: 'check', icon: '✅', who: 'ai', min: 1, t: '마지막 점검 — 한 번에 확인',
+      why: '빠진 게 없는지 AI 에게 한 번에 점검을 맡겨요. 문제가 있으면 워크숍 전에 알 수 있어요.',
+      ask: '워크숍 준비 점검해 줘: git 과 gh 버전, gh 로그인 상태(아이디만), 지금 열린 폴더 위치. 토큰 값은 보여 주지 마.',
+      done: '세 가지가 모두 OK'},
+    {id: 'phone', icon: '📱', who: 'me', min: 0, t: '휴대폰 챙기기',
+      why: '내가 만든 앱을 공개 주소로 열어 보고, 친구에게 보내 볼 거예요.',
+      how: ['충전해 오기. 이메일·2단계 인증 앱도 이 휴대폰에서 열려요'], done: '휴대폰 브라우저가 열린다'},
+  ],
+  stuck: [
+    ['이메일 인증 코드가 안 와요', '스팸함을 보고, 1분 뒤 "다시 보내기". 회사 메일이 막혀 있으면 개인 메일로 가입해요.'],
+    ['회사 컴퓨터라 설치가 안 돼요', '개인 노트북을 가져오세요. 브라우저만 되면 실습 8(Codespaces)처럼 브라우저에서 따라 할 수 있는 부분도 있어요.'],
+    ['AI 가 설치 명령을 실패했어요', '실패한 메시지를 그대로 두고 "왜 실패했어? 다른 방법 알려 줘" 라고 물어보세요. Windows 는 git-scm.com, cli.github.com 에서 설치 파일을 직접 받아도 돼요.'],
+    ['승인 창이 겁나요', '"이 명령이 내 컴퓨터에서 무엇을 바꿔?" 라고 먼저 물어보세요. 모르는 건 허용하지 않아도 됩니다.'],
+    ['AI 의 로그인 화면이 멈췄어요', '터미널을 직접 열어 gh auth login 을 입력하고 GitHub.com → HTTPS → 브라우저로 로그인 순서로 골라요.'],
+  ],
+};
+window.WORK = {DICT, word, FOCUS, BLANKS, MINE, QUIZ, QUEST, PREP, fill};
 })();

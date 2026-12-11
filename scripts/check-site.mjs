@@ -3,7 +3,7 @@
 //   node scripts/check-site.mjs --shots    → 화면마다 찍은 그림을 site/.check/ 에 남김(사람이 눈으로 볼 때)
 // 보는 것: 콘솔 오류, 깨진 그림, 가로 넘침, 웹툰 책장(화마다 컷·말풍선 수가 컷 목록·글과 같은지, 말풍선이 컷 밖으로 나가는지,
 //         한 번에 펼쳐진 쪽 수 — 넓은 화면 2·휴대폰 1, 화 끝 쪽의 글이 넘치지 않는지), 카드·노트, 노트 서랍(넓이·Esc 닫기), 끝까지 넘기면 빈칸 9개가 채워지는지
-//         2026-12-11: 이번 화 한 줄, 화 끝 "내 업무라면" → 내 기록, 실습의 내 앱 빈칸 → 복사 문구, 숨은 도전 과제(잠김 → 로고 10번 → 퀴즈 → 2차 관문)
+//         2026-12-12: 사전 준비(#/prep) 단계·체크. 2026-12-11: 이번 화 한 줄, 화 끝 "내 업무라면" → 내 기록, 실습의 내 앱 빈칸 → 복사 문구, 숨은 도전 과제(잠김 → 로고 10번 → 퀴즈 → 2차 관문)
 import {launch} from './cdp.mjs';
 import {mkdirSync} from 'node:fs';
 
@@ -13,7 +13,7 @@ const dir = new URL('../site/.check/', import.meta.url).pathname;
 if (shots) mkdirSync(dir, {recursive: true});
 const EPS = ['1', '2', '3', '4', '5', '6', '7', '8', 'E'];
 const BASICS_IDS = ['prep', 'day1', 'day2', 'day3', 'day4', 'day5'];
-const routes = ['#/', ...EPS.map(e => `#/ep/${e}`), '#/labs', ...'0123456789'.split('').map(i => `#/lab/${i}`), '#/flow/2', '#/basics', ...BASICS_IDS.map(i => `#/basics/${i}`), '#/badges', '#/record', ...EPS.map(e => `#/note/${e}`)];
+const routes = ['#/', '#/prep', ...EPS.map(e => `#/ep/${e}`), '#/labs', ...'0123456789'.split('').map(i => `#/lab/${i}`), '#/flow/2', '#/basics', ...BASICS_IDS.map(i => `#/basics/${i}`), '#/badges', '#/record', ...EPS.map(e => `#/note/${e}`)];
 const problems = [];
 let checked = 0;
 
@@ -100,6 +100,16 @@ for (const [w, h] of [[1280, 860], [390, 844]]) {
       return {on: !!document.querySelector('#view .cr-badges .on'), pct, side};
     })()`);
     if (!badge.on || badge.pct === '0%' || !badge.side) problems.push(`${w}px 실습 마침: ${JSON.stringify(badge)}`);
+    // 사전 준비: 단계 7개(왜? · 직접/AI · 완료 체크), 체크하면 진행이 늘고 지도 칸이 켜진다
+    await page.eval(`location.hash = '#/prep'`); await page.sleep(300);
+    const prep = await page.eval(`(async () => {
+      const steps = document.querySelectorAll('#view .ps:not(.stuck)').length, whys = document.querySelectorAll('#view .ps-why').length, asks = document.querySelectorAll('#view .ps [data-copy]').length;
+      const c = document.querySelector('[data-prep="account"]'); c.click(); await new Promise(r => setTimeout(r, 100));
+      const prog = document.querySelector('.prep-prog b').textContent, on = document.querySelectorAll('.prep-map .pm.on').length;
+      document.querySelector('[data-prep="account"]').click(); await new Promise(r => setTimeout(r, 100));
+      return {steps, whys, asks, prog, on, after: document.querySelector('.prep-prog b').textContent, nav: document.getElementById('nav-prep').getAttribute('aria-current')};
+    })()`);
+    if (prep.steps !== 7 || prep.whys !== 7 || prep.asks < 3 || prep.prog !== '1 / 7' || prep.on !== 1 || prep.after !== '0 / 7' || prep.nav !== 'true') problems.push(`${w}px 사전 준비: ${JSON.stringify(prep)}`);
     // 내 앱 빈칸: 실습 1 에서 앱 제목을 바꾸면 요청 문구·복사할 글에 들어간다(실습 1 은 위에서 끝까지 펼쳤다)
     await page.eval(`location.hash = '#/lab/1'`); await page.sleep(400);
     const mine = await page.eval(`(async () => {
