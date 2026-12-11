@@ -44,8 +44,7 @@ const BLANKS = [
   ['title', '앱 제목', '주말 어디갈까'],
   ['intro', '소개 문장', '이번 주말, 어디 갈지 고민될 때'],
   ['color', '색', '파란색'],
-  ['region', '내 지역', '우리 동네'],
-  ['places', '내 장소 3곳', '동네 공원, 시립 도서관, 단골 카페'],
+  ['region', '내 지역', '경상북도 경주시'],
 ];
 // ③ 내 것으로: 실습 끝에 한 번 더, 내 말로. ( ) 안은 내가 직접 쓴다. 자유 구간은 마지막 실습에만.
 const MINE = {
@@ -65,6 +64,7 @@ const QUIZ = DICT.map(([k, en, , d]) => ({k, name: `${k}${en !== k ? ` (${en})` 
 const QUEST = {
   prompt: '모바일에서 흔들면 게이지가 차는 게임, 권한이 없으면 버튼으로도 플레이 가능하게, 성공하면 커밋 메시지가 만들어지게, 깃허브 페이지에 바로 배포 가능한 단일 HTML 파일로 만들어줘.',
   submit: 'https://github.com/studydev/vibe-blanks/issues/new?template=quest.yml',
+  showcase: 'https://github.com/studydev/vibe-blanks/issues/new?template=showcase.yml',
   steps: ['GitHub 에 내 공개 저장소를 새로 만든다 (예: shake-game)', '아래 시작 요청 문구로 AI 에게 index.html 하나를 만들게 한다', '휴대폰 장치를 하나 이상 쓰게 다듬는다 — 흔들기·기울기·진동·카메라·소리 무엇이든', '커밋하고 올린 뒤 Pages 를 켠다', '휴대폰으로 공개 주소를 열어 직접 플레이한다', '이슈 양식으로 공개 주소를 제출한다'],
   hints: [
     ['아이폰에서 흔들기·기울기가 안 된다', '아이폰은 버튼을 누른 뒤에 권한을 물어야 한다(DeviceMotionEvent.requestPermission). "시작 버튼을 누르면 동작 센서 권한을 물어 줘"라고 시킨다.'],
@@ -101,7 +101,7 @@ const PREP = {
     {id: 'tool', icon: '🤖', who: 'me', min: 10, t: 'AI 코딩 도구 하나 준비',
       why: '이 워크숍에서 코드는 AI 가 씁니다. 나는 말로 시키고, AI 가 하려는 일을 읽고 승인하고, 결정해요. 셋 중 하나만 있으면 됩니다.',
       choices: [['GitHub Copilot', 'VS Code 안에서 · GitHub 계정으로 바로 로그인 · 무료 플랜이 있어 처음이면 추천'], ['Claude Code', 'Claude 유료 요금제가 필요해요'], ['Codex', 'ChatGPT 요금제가 필요해요']],
-      how: ['Copilot 이라면: code.visualstudio.com 에서 VS Code 설치 → 왼쪽 아래 사람 모양 → GitHub 로 로그인 → 위쪽 채팅 아이콘으로 채팅 열기 → 채팅 아래 모드를 Agent(에이전트)로', '바탕화면에 빈 폴더 하나 만들기(예: vibe-workshop) → 그 폴더를 AI 도구로 열기(VS Code: File → Open Folder)', '회사 컴퓨터는 설치가 막혀 있을 수 있어요. 가능하면 개인 노트북으로'],
+      how: ['Copilot 이라면: code.visualstudio.com 에서 VS Code 설치 → 왼쪽 아래 사람 모양 → GitHub 로 로그인 → 위쪽 채팅 아이콘으로 채팅 열기 → 채팅 아래 모드를 Agent(에이전트)로', '바탕화면에 weekend-places 라는 빈 폴더 만들기 → 그 폴더를 AI 도구로 열기(VS Code: File → Open Folder). 앱은 워크숍에서 이 빈 폴더에 처음부터 만들어요', '회사 컴퓨터는 설치가 막혀 있을 수 있어요. 가능하면 개인 노트북으로'],
       link: ['VS Code 받기', 'https://code.visualstudio.com/'], done: '채팅창에 "안녕" 이라고 쓰면 AI 가 답한다'},
     {id: 'git', icon: '🧰', who: 'ai', min: 5, t: 'git · gh 설치 — AI 에게 맡기기',
       why: 'git 은 "저장 기록"을 남기는 도구, gh 는 GitHub 과 이야기하는 도구예요. 설치 방법을 몰라도 AI 에게 시키면 됩니다. 처음으로 AI 의 승인 창을 만나는 단계예요.',

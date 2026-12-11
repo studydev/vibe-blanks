@@ -39,6 +39,8 @@ for (const s of g.SHOTS) {   // 화면 컷은 기기 틀 그림이 없으면 ui/
 // 4) 빈 파일·시작 키트
 for (const r of [...refs, 'weekend-places-kit.zip']) { const p = join(site, r); if (existsSync(p) && statSync(p).size === 0) problems.push(`빈 파일: ${r}`); }
 if (!existsSync(join(site, 'weekend-places-kit.zip'))) problems.push('시작 키트 zip 없음');
+if (!existsSync(join(site, 'gallery.js'))) problems.push('갤러리 site/gallery.js 없음');
+if (existsSync(join(root, '.github')) && !existsSync(join(root, '.github', 'ISSUE_TEMPLATE', 'showcase.yml'))) problems.push('결과물 이슈 양식(showcase.yml) 없음');
 
 // 5) 도전 과제 제출 이슈 양식 (배포본에만 있다)
 const form = join(root, '.github', 'ISSUE_TEMPLATE', 'quest.yml');

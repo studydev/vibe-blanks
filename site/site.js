@@ -322,7 +322,7 @@ document.addEventListener('click', e => {
 // ── 주소 ──
 function setView(v) {
   document.body.dataset.view = v;
-  const on = {prep: 'nav-prep', book: 'nav-ep', lab: 'nav-lab', labs: 'nav-lab', flow: 'nav-lab', basics: 'nav-basics', note: 'nav-note', badges: 'nav-badges', record: 'nav-record'}[v];
+  const on = {gallery: 'nav-gallery', prep: 'nav-prep', book: 'nav-ep', lab: 'nav-lab', labs: 'nav-lab', flow: 'nav-lab', basics: 'nav-basics', note: 'nav-note', badges: 'nav-badges', record: 'nav-record'}[v];
   for (const a of document.querySelectorAll('.main-nav a')) a.setAttribute('aria-current', String(a.id === on));
 }
 function route() {
@@ -339,6 +339,7 @@ function route() {
   if (kind === 'lab' && LABS.some(L => L.id === id)) { view.innerHTML = Flow.view(id); Flow.mount(view, id); title = `실습 ${id} · ${LABS.find(L => L.id === id).title}`; }
   else if (kind === 'labs') { view.innerHTML = labs(); title = `바이브 코딩 실습 · ${title}`; }
   else if (kind === 'prep') { view.innerHTML = prepPage(); title = `사전 준비 · ${title}`; }
+  else if (kind === 'gallery') { loadGallery(view); title = `갤러리 · ${title}`; }
   else if (kind === 'basics' && id && Course.has('basics', id)) { Course.lesson(view, 'basics', id); title = `${Course.title('basics', id)} · GitHub 직접 익히기`; }
   else if (kind === 'basics') { Course.home(view, 'basics'); title = `GitHub 직접 익히기 · ${title}`; }
   else if (kind === 'badges') { Course.badges(view); title = `뱃지 · ${title}`; }
@@ -347,7 +348,7 @@ function route() {
   else if (kind === 'note' && noteOf(id)) { view.innerHTML = notePage(id); { const l = view.querySelector('.note-list'), a = l && l.querySelector('a.on'); if (a && l.scrollWidth > l.clientWidth) l.scrollLeft = a.parentElement.offsetLeft - l.offsetLeft - 8; } title = `도현의 GitHub Tips · ${noteOf(id).title}`; }
   else view.innerHTML = home();
   document.title = title;
-  setView(['lab', 'labs', 'flow', 'basics', 'badges', 'record', 'note', 'quest', 'prep'].includes(kind) ? kind : 'home'); pill();
+  setView(['lab', 'labs', 'flow', 'basics', 'badges', 'record', 'note', 'quest', 'prep', 'gallery'].includes(kind) ? kind : 'home'); pill();
   if (location.hash !== '' && location.hash !== '#/') { window.scrollTo(0, 0); view.focus({preventScroll: true}); }
   dots();
 }
@@ -383,6 +384,28 @@ document.addEventListener('change', e => {
   const y = scrollY; document.getElementById('view').innerHTML = prepPage(); scrollTo(0, y);
 });
 
+// ── 갤러리(#/gallery): 배포 Actions 가 열린 결과물·도전 과제 이슈를 모아 만든 site/gallery.js 를 그때그때 불러온다 ──
+function galleryPage(G) {
+  const items = (G && G.items) || [], apps = items.filter(x => x.kind === 'app'), games = items.filter(x => x.kind === 'quest');
+  const day = s => { try { return new Date(s).toLocaleString('ko-KR', {month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit'}); } catch { return ''; } };
+  const card = x => `<article class="gl-card"><h3>${esc(x.name)}</h3>${x.region ? `<p class="gl-region">📍 ${esc(x.region)}</p>` : ''}${x.devices?.length ? `<p class="gl-region">📱 ${x.devices.map(esc).join(' · ')}</p>` : ''}
+      <p class="gl-about">${esc(x.about)}</p><p class="gl-links"><a class="btn primary" href="${esc(x.url)}" target="_blank" rel="noopener">열어 보기 ↗</a>${x.repo ? `<a class="btn" href="${esc(x.repo)}" target="_blank" rel="noopener">저장소</a>` : ''}</p>
+      <p class="gl-by">@${esc(x.user)} · #${x.n}</p></article>`;
+  return `<div class="gallery"><section class="prep-hero gl-hero"><div><p class="eyebrow"><i></i>모두의 결과물</p><h1>갤러리 <span>${apps.length}개</span></h1>
+      <p class="lead">같은 요청 문구로 시작해도 고른 지역·여행지·디자인은 사람마다 다릅니다. 다 만들었으면 공개 주소를 올려 보세요.</p></div>
+      <div class="prep-prog"><small>내 결과물</small><a class="btn primary" href="${esc(WORK.QUEST.showcase)}" target="_blank" rel="noopener">내 결과물 올리기 ↗</a><em>이슈 양식으로 올리면 몇 분 뒤 여기에 실려요. 공개 이슈예요.</em></div></section>
+    ${G === null ? '<p class="hint gl-empty">갤러리를 불러오지 못했어요. 잠시 뒤 새로 고쳐 주세요.</p>' : apps.length ? `<div class="gl-grid">${apps.map(card).join('')}</div>` : '<p class="hint gl-empty">아직 올라온 결과물이 없어요. 첫 번째가 되어 보세요!</p>'}
+    ${state.egg ? `<h2 class="gl-h">🏆 숨은 도전 과제 — 휴대폰 게임 <small>${games.length}개</small></h2>${games.length ? `<div class="gl-grid">${games.map(card).join('')}</div>` : '<p class="hint gl-empty">아직 제출한 게임이 없어요.</p>'}` : ''}
+    <p class="hint gl-foot">${G && G.updated ? `마지막으로 모은 때: ${day(G.updated)}. ` : ''}공개 주소는 github.io 만 실어요. 내리고 싶으면 강사에게 말하면 이슈를 닫아 내려요.</p></div>`;
+}
+function loadGallery(view) {
+  view.innerHTML = '<div class="gallery"><p class="hint gl-empty">갤러리를 불러오는 중…</p></div>';
+  const sc = document.createElement('script'); sc.src = `gallery.js?t=${Date.now()}`;
+  sc.onload = () => { if (location.hash.startsWith('#/gallery')) view.innerHTML = galleryPage(window.GALLERY || {items: []}); sc.remove(); };
+  sc.onerror = () => { if (location.hash.startsWith('#/gallery')) view.innerHTML = galleryPage(null); sc.remove(); };
+  document.head.append(sc);
+}
+
 // 내 기록: 화 끝에 쓴 "내 업무라면"과 실습의 내 앱 빈칸을 모아 보여 준다(기록 지우기 카드 앞)
 function recordExtra(view) {
   const rows = EPS.filter(e => (state.work[e] || '').trim()).map(e => `<li><b>${epName(e)} · ${esc(WORK.FOCUS[e].work.map(k => WORK.word(k)[0]).join('·'))}</b><p>${esc(state.work[e])}</p></li>`).join('');
@@ -411,7 +434,7 @@ const Quest = (() => {
       <div class="v-flow"><div class="msg me"><div class="who">시작 요청 문구</div><div class="body">${esc(Q.prompt)}</div><button type="button" class="copy" data-copy="${esc(Q.prompt)}">복사</button></div></div>
       <details class="cr-more"><summary>💡 힌트 (막힐 때만)</summary><dl>${Q.hints.map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}</dl></details>
       <p class="q-judge">🏆 ${esc(Q.judge)}</p>
-      <p><a class="btn primary" href="${esc(Q.submit)}" target="_blank" rel="noopener">이슈 양식으로 제출하기 →</a></p>
+      <p class="q-links"><a class="btn primary" href="${esc(Q.submit)}" target="_blank" rel="noopener">이슈 양식으로 제출하기 →</a><a class="btn" href="#/gallery">갤러리에서 다른 게임 보기</a></p>
       <p class="hint">제출한 이슈는 공개 저장소에 남아 누구나 볼 수 있어요. 공개 주소와 저장소 주소만 적고, 개인 정보는 적지 마세요.</p></section>`;
   }
   function view() {
