@@ -246,3 +246,52 @@ a.ghost { background: #fff; border: 1px solid var(--rule); color: var(--ink); }
 .lab-tile .big-n { border: 0; background: var(--blue-soft); color: var(--blue); }
 .lab-tile .big-n .feat-ic { width: 24px; height: 24px; }
 .lab-tile em { color: var(--sub); font-weight: 500; font-size: 13px; }
+
+/* ── 2026-12-11 개선: 업무 연결 · 화별 한 줄 · 숨은 도전 과제 ── */
+/* 머리줄: 제목 글자만 첫 화면 링크, 로고는 단추(3초 안에 10번 → 숨은 도전 과제). 빠른 연타가 확대로 먹히지 않게 touch-action */
+.brand-t { display: block; text-decoration: none; color: inherit; }
+button.logo { border: 0; padding: 0; font: inherit; cursor: default; touch-action: manipulation; -webkit-tap-highlight-color: transparent; user-select: none; }
+button.logo:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+button.logo.tap { animation: logo-tap .18s ease-out; }
+@keyframes logo-tap { 50% { transform: scale(.88); } }
+@media (prefers-reduced-motion: reduce) { button.logo.tap { animation: none; } }
+/* 첫 화면: 회사 말로 바꾸면 */
+.wd-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; }
+.wd { display: grid; grid-template-columns: auto auto 1fr; align-items: baseline; gap: 2px 8px; border: 1px solid var(--rule); border-radius: 12px; padding: 10px 14px; background: #fff; }
+.wd b { font-size: 15px; } .wd i { font-style: normal; color: var(--sub); } .wd .w { font-weight: 800; color: var(--blue); }
+.wd small { grid-column: 1 / -1; color: var(--sub); font-size: 12.5px; line-height: 1.45; }
+.wd-ex { margin: 12px 0 0; color: var(--sub); font-size: 14px; }
+/* 책장 머리: 이번 화 — 개념 · 할 일 · 보이는 결과 */
+.bk-focus { flex-basis: 100%; margin: 4px 0 0; display: flex; flex-wrap: wrap; gap: 6px 8px; font-size: 13.5px; line-height: 1.4; }
+.bk-focus > b { color: var(--blue); align-self: center; }
+.bk-focus span { background: var(--soft); border: 1px solid var(--rule); border-radius: 99px; padding: 3px 12px; }
+.bk-focus small { color: var(--sub); font-weight: 700; margin-right: 6px; font-size: 11.5px; }
+/* 화 끝 왼쪽 쪽: 회사 말 한 줄 + 내 업무라면 */
+.end-work { margin: 0; font-size: .9em; } .end-work b { color: var(--blue); margin-right: 2cqw; }
+.end-mine { display: grid; gap: 1cqw; font-size: .85em; font-weight: 700; color: var(--ink); }
+.end-mine input { font: inherit; font-weight: 500; font-size: max(16px, 1em); width: 100%; border: .4cqw solid #b4bfd0; border-radius: 2cqw; padding: 1.6cqw 2.4cqw; background: #fff; color: var(--ink); }
+.end-mine input:focus { outline: 2px solid var(--blue); border-color: var(--blue); }
+@container (max-width: 380px) { .end-say { display: none; } }
+/* Tips 맨 위: 회사 말로 하면 */
+.work-box { background: #fffaf0; border: 1px solid #f0dcb4; border-radius: 14px; padding: 12px 16px; margin: 0 0 14px; font-size: 14.5px; }
+.work-box > b { color: #8a5a00; }
+.work-box p { margin: 6px 0 0; display: flex; flex-wrap: wrap; gap: 4px 16px; }
+.work-box small { color: var(--sub); }
+.work-box .ex { color: var(--ink); }
+/* 숨은 도전 과제 */
+.quest .qz { display: grid; grid-template-columns: 1fr 1.4fr; gap: 14px; }
+.quest .qz-col { display: grid; gap: 8px; align-content: start; }
+.quest .qz-h { margin: 0; font-size: 12.5px; font-weight: 800; color: var(--sub); }
+.quest .qz button { font: inherit; text-align: left; border: 1.5px solid var(--rule); background: #fff; border-radius: 10px; padding: 9px 12px; cursor: pointer; color: var(--ink); line-height: 1.4; min-height: 44px; }
+.quest .qz-n { font-weight: 800; }
+.quest .qz button:hover { border-color: var(--blue); }
+.quest .qz button.sel { border-color: var(--blue); background: var(--blue-soft); }
+.quest .qz button.ok { border-color: #15803d; background: #ebf8ef; color: #15803d; cursor: default; }
+.quest .qz button.bad { animation: qz-bad .35s; border-color: #d1242f; }
+@keyframes qz-bad { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+.quest .qz-ok { display: flex; align-items: center; gap: 12px; font-weight: 700; color: #15803d; margin: 0; }
+.quest .locked { opacity: .7; }
+.quest .q-steps { padding-left: 1.3em; } .quest .q-steps li { margin: 4px 0; }
+.quest .q-judge { font-weight: 700; }
+.quest .v-flow .msg { max-width: none; }
+@media (max-width: 640px) { .quest .qz { grid-template-columns: 1fr; } }

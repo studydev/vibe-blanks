@@ -1,0 +1,48 @@
+name: 숨은 도전 과제 제출
+description: 2차 관문 — 휴대폰으로 노는 웹 게임의 공개 주소를 제출합니다.
+title: "[도전 과제] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        숨은 도전 과제를 찾아 2차 관문까지 왔군요! 공개 주소와 저장소 주소만 적어 주세요.
+        이 이슈는 **공개**입니다. 이름·연락처 같은 개인 정보는 적지 마세요. 심사는 재미와 참신함으로 하며, 먼저 낸 순서가 아닙니다.
+  - type: input
+    id: game
+    attributes:
+      label: 게임 이름
+      placeholder: 예) 흔들어 커밋
+    validations:
+      required: true
+  - type: input
+    id: url
+    attributes:
+      label: 공개 주소 (GitHub Pages)
+      placeholder: https://내아이디.github.io/shake-game/
+    validations:
+      required: true
+  - type: input
+    id: repo
+    attributes:
+      label: 저장소 주소
+      placeholder: https://github.com/내아이디/shake-game
+    validations:
+      required: true
+  - type: checkboxes
+    id: device
+    attributes:
+      label: 쓴 휴대폰 장치
+      options:
+        - label: 흔들기 (가속도)
+        - label: 기울기 (방향)
+        - label: 진동
+        - label: 카메라
+        - label: 소리·마이크
+        - label: 그 밖의 것 (아래에 적기)
+  - type: textarea
+    id: about
+    attributes:
+      label: 한 줄 소개와 노는 법
+      placeholder: 어떻게 하면 이기는지, 재미있는 점 한두 줄
+    validations:
+      required: true
