@@ -82,7 +82,7 @@ function lineHtml(L, ln, isNew) {
   const f = focusOf(L), tag = f && f.core !== undefined && ln.i !== undefined ? (f.core === ln.i ? '<span class="core-tag">핵심</span>' : '<span class="core-tag side">곁가지</span>') : '';
   switch (ln.k) {
     case 'scene': return `<p class="line scene${nw}">${esc(L.now)}</p>`;
-    case 'step': return `<div class="line step-h${nw}" id="fl-step-${ln.i}"><span class="n">${ln.i + 1}</span><div class="t"><b>${esc(s.t)}</b>${tag}</div>${scene(s.scene)}</div>`;
+    case 'step': return `<div class="line step-h${nw}" id="fl-step-${ln.i}"><span class="n">${ln.i + 1}</span><div class="t"><b>${esc(s.t)}</b>${tag}${s.optional ? '<span class="core-tag opt">선택</span>' : ''}</div>${scene(s.scene)}${s.optional ? `<p class="opt-note">🙆 ${esc(s.optional)}</p>` : ''}</div>`;
     case 'me': { const a = s.asks[ln.j], all = a.pasteText ? `${a.text}\n\n${a.pasteText}` : a.text;
       const paste = a.pasteText ? `<details class="paste" open><summary>함께 붙여 넣을 단톡방 대화 <small>${esc(a.paste.split('/').pop())}</small></summary><pre>${esc(a.pasteText)}</pre></details>` : '';
       return `<div class="line${nw}"><div class="msg me"><div class="who">나 → ${esc(ai())}${a.to ? ` · ${esc(a.to)}` : ''}</div><div class="body" data-ask="${esc(a.text)}">${txt(a.text)}</div>${paste}<button type="button" class="copy" data-copy="${esc(plain(all))}" data-ask-copy="${esc(all)}">${a.pasteText ? '대화까지 복사' : '복사'}</button></div></div>`; }
@@ -147,7 +147,7 @@ function nav() {
   return prep + LABS.map(X => {
     const on = X.id === L.id;
     const head = X.ep ? `<div class="part-h">웹툰 ${epName(X.ep)} 「${esc(window.Comic ? Comic.TITLE[X.ep][0] : '')}」</div>` : '<div class="part-h">시작 전 · 워크숍 전에 집에서</div>';
-    const steps = on ? `<ol class="steps">${X.steps.map((s, i) => `<li><button type="button" class="${doneSteps() > i ? 'seen' : ''} ${curStep() === i ? 'on' : ''}" data-fl-step="${i}"><span class="ttl">${esc(s.t)}</span></button></li>`).join('')}</ol>` : '';
+    const steps = on ? `<ol class="steps">${X.steps.map((s, i) => `<li><button type="button" class="${doneSteps() > i ? 'seen' : ''} ${curStep() === i ? 'on' : ''}" data-fl-step="${i}"><span class="ttl">${esc(s.t)}${s.optional ? ' <small class="opt">선택</small>' : ''}</span></button></li>`).join('')}</ol>` : '';
     return `<li class="part">${head}<a class="lab-link ${on ? 'on' : ''} ${X.required ? '' : 'opt'} ${done.includes(X.id) ? 'done' : ''}" href="#/lab/${X.id}"><span class="lab-n">${X.ep && window.Feat ? `${Feat.icon(X.ep)}실습 ${X.id} · ${esc(Feat.label(X.ep))}` : `실습 ${X.id} · 준비`}</span>${esc(X.title)}${X.required ? '' : '<small>선택</small>'}${done.includes(X.id) ? '<small class="ok">✓ 마침</small>' : ''}</a>${steps}</li>`;
   }).join('');
 }

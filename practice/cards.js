@@ -54,7 +54,7 @@ function step(s) {
   if (s.watch) more.push(`<p class="watch"><b>볼 것</b>${ph(s.watch)}</p>`);
   if (s.note) more.push(`<p class="note"><b>참고</b>${esc(s.note)}</p>`);
   for (const [l, c] of s.code || []) more.push(`<div class="lbl">${esc(l)}</div><pre>${ph(c)}</pre>`);
-  return `<li><h3>${esc(s.t)}${s.min ? `<span class="min">${s.min}분</span>` : ''}</h3>
+  return `<li><h3>${esc(s.t)}${s.optional ? ' <span class="min">선택</span>' : ''}${s.min ? `<span class="min">${s.min}분</span>` : ''}</h3>${s.optional ? `<p class="note"><b>선택</b>${esc(s.optional)}</p>` : ''}
     <div class="row ${s.scene ? 'with-scene' : ''}">${scene(s.scene)}<div class="body">
     ${s.meFirst ? doBox : ''}${asks}${s.meFirst ? '' : doBox}${perm}
     ${s.check ? `<p class="check"><b>이렇게 되면 성공</b>${ph(s.check)}</p>` : ''}
