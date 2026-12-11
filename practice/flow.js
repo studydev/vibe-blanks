@@ -9,8 +9,9 @@ const MCP_DESC = {get_me: '연결된 내 GitHub 계정을 읽는다', create_rep
   actions_list: '게시·검사(Actions) 실행 기록을 읽는다', issue_write: '이슈를 만들거나 고친다', list_issues: '이슈 목록을 읽는다', issue_read: '이슈 하나를 읽는다',
   create_pull_request: 'PR 을 연다', pull_request_read: 'PR 의 바뀐 파일·검사 결과를 읽는다', merge_pull_request: 'PR 을 main 에 합친다',
   pull_request_review_write: 'PR 에 검토 의견을 남긴다', get_job_logs: '실패한 검사의 기록(로그)을 읽는다', get_latest_release: '최신 릴리스를 읽는다'};
-const BASE = {pc: {app: '없음', git: '아직 없음', commits: '없음', branch: '—', ai: 'GitHub 에 손이 닿지 않음', cs: '없음'},
-  gh: {account: '—', repo: '없음', issues: '없음', prs: '없음', checks: '없음', release: '없음'},
+// 출발 상태 = 사전 준비(#/prep)를 마친 상태: 빈 작업 폴더, git·gh 설치, gh 로그인, 이메일 비공개 (예전 실습 0, 2026-12-12 사전 준비로 합침)
+const BASE = {pc: {app: '빈 작업 폴더', git: 'git · gh 설치, gh 로그인', commits: '없음', branch: '—', ai: 'GitHub 에 손이 닿지 않음', cs: '없음'},
+  gh: {account: '로그인됨 · 이메일 비공개', repo: '없음', issues: '없음', prs: '없음', checks: '없음', release: '없음'},
   site: {url: '없음 — 아직 나만 볼 수 있다', shows: '—'}, app: {local: {}, site: {}}};
 const ROWS = {pc: [['app', '앱'], ['git', 'git'], ['commits', '커밋'], ['branch', '브랜치 · 폴더'], ['ai', 'AI 의 GitHub 연결'], ['cs', '빌린 컴퓨터']],
   gh: [['account', '계정'], ['repo', '저장소'], ['issues', '이슈'], ['prs', 'PR'], ['checks', '검사 · 보호'], ['release', '릴리스']],
@@ -142,7 +143,8 @@ function status(L, done) {
 let root = null, L = null, lines = [], line = 0, shown = 0;
 function nav() {
   const done = (window.labsDone && window.labsDone()) || [];
-  return LABS.map(X => {
+  const prep = `<li class="part"><div class="part-h">시작 전 · 워크숍 전에 집에서</div><a class="lab-link prep-link" href="#/prep"><span class="lab-n">🧭 사전 준비</span>GitHub 준비 · 내 노트북 PC</a></li>`;
+  return prep + LABS.map(X => {
     const on = X.id === L.id;
     const head = X.ep ? `<div class="part-h">웹툰 ${epName(X.ep)} 「${esc(window.Comic ? Comic.TITLE[X.ep][0] : '')}」</div>` : '<div class="part-h">시작 전 · 워크숍 전에 집에서</div>';
     const steps = on ? `<ol class="steps">${X.steps.map((s, i) => `<li><button type="button" class="${doneSteps() > i ? 'seen' : ''} ${curStep() === i ? 'on' : ''}" data-fl-step="${i}"><span class="ttl">${esc(s.t)}</span></button></li>`).join('')}</ol>` : '';
