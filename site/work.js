@@ -21,7 +21,7 @@ const word = k => DICT.find(d => d[0] === k);
 const FOCUS = {
   1: {concept: '커밋 — 작업 지점', act: '잘 될 때 저장하고, 망가지면 되돌리기(되돌리기는 선택)', result: "저장 기록에 '첫 화면'이 보이면 성공", work: ['커밋'],
     example: '최종_최종_진짜최종.pptx 대신, 고칠 때마다 커밋 메모로 버전 남기기'},
-  2: {concept: '저장소 — 컴퓨터 밖의 집', act: 'AI 를 GitHub 에 연결해 저장소에 올리기', result: 'github.com 의 내 저장소에 커밋이 보이면 성공', work: ['저장소'], core: 2,
+  2: {concept: '저장소 — 컴퓨터 밖의 집', act: 'CLI(gh)로 연결된 AI 에게 저장소를 만들어 올리게 하기', result: 'github.com 의 내 저장소에 커밋이 보이면 성공', work: ['저장소'], core: 0,
     example: '회사 PC 와 집 노트북을 오갈 때 USB·메일 대신 저장소에서 이어 하기'},
   3: {concept: 'Pages — 공개 주소', act: '저장소를 공개 주소로 게시하기', result: '휴대폰에서 내 앱이 열리면 성공', work: ['Pages'],
     example: '회의 자료를 메일 첨부 대신 링크 하나로 공유하기'},
