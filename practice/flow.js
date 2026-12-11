@@ -4,7 +4,7 @@
 // 필요한 전역: LABS·LAB_META(labs.data.js), KIT_PLACES(places.data.js). 모양은 flow.css(.v-flow 아래).
 (function () {
 const TOOLS = {copilot: 'Copilot', claude: 'Claude Code', codex: 'Codex'};
-const HAND = {file: ['내 컴퓨터 · 파일', 'local'], term: ['내 컴퓨터 · 터미널', 'local'], mcp: ['MCP → GitHub', 'mcp'], me: ['내가 직접', 'me']};
+const HAND = {file: ['내 컴퓨터 · 파일', 'local'], term: ['내 컴퓨터 · 터미널', 'local'], mcp: ['MCP → GitHub', 'mcp'], web: ['AI · 웹 검색', 'web'], me: ['내가 직접', 'me']};
 const MCP_DESC = {get_me: '연결된 내 GitHub 계정을 읽는다', create_repository: 'GitHub 에 새 저장소를 만든다', list_commits: '저장소의 커밋 기록을 읽는다',
   actions_list: '게시·검사(Actions) 실행 기록을 읽는다', issue_write: '이슈를 만들거나 고친다', list_issues: '이슈 목록을 읽는다', issue_read: '이슈 하나를 읽는다',
   create_pull_request: 'PR 을 연다', pull_request_read: 'PR 의 바뀐 파일·검사 결과를 읽는다', merge_pull_request: 'PR 을 main 에 합친다',
@@ -104,7 +104,7 @@ function lineHtml(L, ln, isNew) {
         <dl><dt>남는 것</dt><dd>${esc(L.left)}</dd>${L.notes ? `<dt>알아 둘 것</dt><dd>${L.notes.map(esc).join('<br>')}</dd>` : ''}</dl>
         ${L.stuck ? `<details class="more"><summary>막혔을 때</summary><dl>${L.stuck.map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}</dl></details>` : ''}
         <details class="more"><summary>실측 (실제로 해 본 결과)</summary><p class="measured">${(m.ok || []).map(x => `<span class="ok">✓ ${esc(x)}</span>`).join('')}${(m.tbd || []).map(x => `<span class="tbd">TBD ${esc(x)}</span>`).join('')}</p></details>
-        <div class="next-row">${nextEp ? `<a class="primary" href="#/ep/${nextEp}">${epName(nextEp)} 읽기 →</a>` : `<a class="primary" href="#/">처음으로 →</a>`}${L.ep ? `<a class="ghost" href="${noteLink(L.ep)}" data-note="${L.ep}">📒 도현의 GitHub Tips</a>` : ''}${LABS[i + 1] ? `<a class="ghost" href="#/lab/${LABS[i + 1].id}">다음 실습 ${LABS[i + 1].id}</a>` : ''}</div></div>`;
+        <div class="next-row">${nextEp ? `<a class="primary" href="#/ep/${nextEp}">${epName(nextEp)} 읽기 →</a>` : `<a class="primary" href="#/">처음으로 →</a>`}${L.ep ? `<a class="ghost" href="${noteLink(L.ep)}" data-note="${L.ep}">📒 도현의 GitHub Tips</a>` : ''}${LABS[i + 1] ? `<a class="ghost" href="#/lab/${LABS[i + 1].id}">다음 실습 ${LABS[i + 1].id}</a>` : ''}${['3', '9'].includes(L.id) && W() ? `<a class="ghost" href="${esc(W().QUEST.showcase)}" target="_blank" rel="noopener">🖼 갤러리에 내 결과물 올리기 ↗</a><a class="ghost" href="#/gallery">갤러리 보기</a>` : ''}</div></div>`;
     }
   }
   return '';
@@ -131,7 +131,7 @@ function status(L, done) {
   const tab = store.tab === 'site' ? 'site' : 'local';
   const appChanged = changed.has(`app.${tab}`);
   return `<details open class="fl-status" data-lab="${L.id}" data-done="${doneAttr}"><summary>지금 어디에 무엇이 있나</summary>
-    <div class="hands-legend"><span class="hand">파일</span><span class="hand">터미널</span><span class="hand hand-mcp">MCP</span><span class="hand hand-me">직접</span></div>
+    <div class="hands-legend"><span class="hand">파일</span><span class="hand">터미널</span><span class="hand hand-mcp">MCP</span><span class="hand hand-web">웹 검색</span><span class="hand hand-me">직접</span></div>
     <div class="places">${place('pc', '💻', '내 컴퓨터')}<div class="wire">git push ↑ · git pull ↓</div>${place('gh', '☁️', 'GitHub', st.gh.repo === '없음' ? ' <span class="tag off">저장소 전</span>' : '')}<div class="wire">main → Pages</div>${place('site', '🌐', '공개 사이트')}</div>
     <div class="preview"><div class="preview-tabs" role="tablist"><button type="button" role="tab" data-fl-tab="local" aria-selected="${tab === 'local'}">내 컴퓨터에서 보이는 앱</button><button type="button" role="tab" data-fl-tab="site" aria-selected="${tab === 'site'}">친구가 보는 앱</button></div>
       <div class="phone ${appChanged ? 'changed' : ''}">${miniApp(st.app[tab], tab)}</div></div>

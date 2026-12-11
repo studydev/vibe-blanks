@@ -1,0 +1,42 @@
+name: 내 결과물 올리기
+description: 실습으로 만든 내 주말 여행 앱(공개 주소)을 갤러리에 올립니다.
+title: "[결과물] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        다 만들었나요? 공개 주소를 올리면 **바이브 코딩의 빈칸 → 갤러리**에 카드로 실려요(몇 분 걸려요).
+        이 이슈는 **공개**입니다. 이름·연락처 같은 개인 정보는 적지 마세요. 내리고 싶으면 이 이슈를 닫아 달라고 강사에게 말하세요.
+  - type: input
+    id: name
+    attributes:
+      label: 앱 이름
+      placeholder: 예) 주말 어디갈까
+    validations:
+      required: true
+  - type: input
+    id: url
+    attributes:
+      label: 공개 주소 (GitHub Pages)
+      placeholder: https://내아이디.github.io/weekend-places/
+    validations:
+      required: true
+  - type: input
+    id: repo
+    attributes:
+      label: 저장소 주소
+      placeholder: https://github.com/내아이디/weekend-places
+    validations:
+      required: true
+  - type: input
+    id: region
+    attributes:
+      label: 담은 지역
+      placeholder: 예) 서울, 부산, 강릉, 제주, 경주
+  - type: textarea
+    id: about
+    attributes:
+      label: 한 줄 소개
+      placeholder: 무엇을 보여 주는 앱인지, 내가 바꿔 본 점 한두 줄
+    validations:
+      required: true

@@ -210,3 +210,6 @@
 .v-flow .mine-k { margin: 0 0 6px; font-weight: 800; color: #c2410c; }
 .v-flow .mine-end .msg { max-width: none; }
 @media (max-width: 640px) { .v-flow .focus-row, .v-flow .stages { grid-template-columns: 1fr; } }
+/* 2026-12-12: AI 가 웹 검색으로 여행지·이미지 주소를 찾는 손 */
+.v-flow .call.hand-web { border-left-color: #0e7490; }
+.v-flow .hand-web .hand, .v-flow .hand.hand-web { background: #e0f5f9; color: #0e7490; }
