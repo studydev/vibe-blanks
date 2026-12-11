@@ -326,7 +326,7 @@ document.addEventListener('click', e => {
 // ── 주소 ──
 function setView(v) {
   document.body.dataset.view = v;
-  const on = {gallery: 'nav-gallery', prep: 'nav-prep', book: 'nav-ep', lab: 'nav-lab', labs: 'nav-lab', flow: 'nav-lab', basics: 'nav-basics', note: 'nav-note', badges: 'nav-badges', record: 'nav-record'}[v];
+  const on = {intro: 'nav-intro', gallery: 'nav-gallery', prep: 'nav-prep', book: 'nav-ep', lab: 'nav-lab', labs: 'nav-lab', flow: 'nav-lab', basics: 'nav-basics', note: 'nav-note', badges: 'nav-badges', record: 'nav-record'}[v];
   for (const a of document.querySelectorAll('.main-nav a')) a.setAttribute('aria-current', String(a.id === on));
 }
 function route() {
@@ -343,6 +343,7 @@ function route() {
   if (kind === 'flow' && LABS.some(L => L.id === id)) { location.replace(`#/lab/${id}`); return; }   // 예전 주소: 실습 화면은 하나로 합쳤다(2026-12-02)
   if (kind === 'lab' && LABS.some(L => L.id === id)) { view.innerHTML = Flow.view(id); Flow.mount(view, id); title = `실습 ${id} · ${LABS.find(L => L.id === id).title}`; }
   else if (kind === 'labs') { view.innerHTML = labs(); title = `바이브 코딩 실습 · ${title}`; }
+  else if (kind === 'intro') { view.innerHTML = introPage(); view.querySelector('#intro-full').onclick = () => view.querySelector('#intro-deck').requestFullscreen?.(); title = `소개 · ${title}`; }
   else if (kind === 'prep') { view.innerHTML = prepPage(); title = `사전 준비 · ${title}`; }
   else if (kind === 'gallery') { loadGallery(view); title = `갤러리 · ${title}`; }
   else if (kind === 'basics' && id && Course.has('basics', id)) { Course.lesson(view, 'basics', id); title = `${Course.title('basics', id)} · GitHub 직접 익히기`; }
@@ -353,9 +354,13 @@ function route() {
   else if (kind === 'note' && noteOf(id)) { view.innerHTML = notePage(id); { const l = view.querySelector('.note-list'), a = l && l.querySelector('a.on'); if (a && l.scrollWidth > l.clientWidth) l.scrollLeft = a.parentElement.offsetLeft - l.offsetLeft - 8; } title = `도현의 GitHub Tips · ${noteOf(id).title}`; }
   else view.innerHTML = home();
   document.title = title;
-  setView(['lab', 'labs', 'flow', 'basics', 'badges', 'record', 'note', 'quest', 'prep', 'gallery'].includes(kind) ? kind : 'home'); pill();
+  setView(['lab', 'labs', 'flow', 'basics', 'badges', 'record', 'note', 'quest', 'intro', 'prep', 'gallery'].includes(kind) ? kind : 'home'); pill();
   if (location.hash !== '' && location.hash !== '#/') { window.scrollTo(0, 0); view.focus({preventScroll: true}); }
   dots();
+}
+// ── 소개(#/intro): 슬라이드는 따로 만든 한 파일(intro.html, 그림 내장)이라 iframe 으로 띄운다 ──
+function introPage() {
+  return `<section class="intro-page"><div class="intro-h"><div><p class="eyebrow">처음 오셨다면 여기부터</p><h1>바이브 코딩의 빈칸 소개</h1><p class="lead">사이트 구성과 쓰는 법, 실습 흐름을 슬라이드로 먼저 봅니다. 슬라이드를 한 번 누른 뒤 ← → 로 넘깁니다.</p></div><div class="intro-act"><button type="button" class="btn" id="intro-full">전체 화면</button><a class="ghost" href="intro.html" target="_blank" rel="noopener">새 창으로 열기 ↗</a></div></div><div class="intro-frame"><iframe id="intro-deck" src="intro.html" title="바이브 코딩의 빈칸 소개 슬라이드" allow="fullscreen" allowfullscreen></iframe></div><p class="intro-next"><a class="primary" href="#/prep">사전 준비로 →</a></p></section>`;
 }
 // ── 사전 준비(#/prep): 처음 GitHub 을 쓰는 사람 기준, 단계마다 이유 · 직접/AI 에게 · 하는 법 · 이게 보이면 완료 ──
 function prepPage() {

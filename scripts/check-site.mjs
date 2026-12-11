@@ -13,7 +13,7 @@ const dir = new URL('../site/.check/', import.meta.url).pathname;
 if (shots) mkdirSync(dir, {recursive: true});
 const EPS = ['1', '2', '3', '4', '5', '6', '7', '8', 'E'];
 const BASICS_IDS = ['prep', 'day1', 'day2', 'day3', 'day4', 'day5'];
-const routes = ['#/', '#/prep', '#/gallery', ...EPS.map(e => `#/ep/${e}`), '#/labs', ...'123456789'.split('').map(i => `#/lab/${i}`), '#/flow/2', '#/basics', ...BASICS_IDS.map(i => `#/basics/${i}`), '#/badges', '#/record', ...EPS.map(e => `#/note/${e}`)];
+const routes = ['#/', '#/intro', '#/prep', '#/gallery', ...EPS.map(e => `#/ep/${e}`), '#/labs', ...'123456789'.split('').map(i => `#/lab/${i}`), '#/flow/2', '#/basics', ...BASICS_IDS.map(i => `#/basics/${i}`), '#/badges', '#/record', ...EPS.map(e => `#/note/${e}`)];
 const problems = [];
 let checked = 0;
 
@@ -47,10 +47,10 @@ for (const [w, h] of [[1280, 860], [390, 844]]) {
           book = {ep, cuts: cuts.length, bubbles, outside: [...new Set(outside)], endOver, focus: document.getElementById('bk-focus')?.textContent || '', open: stage.querySelectorAll('.bk-page:not([hidden])').length,
             first: stage.querySelector('.bk-page:not([hidden])')?.dataset.ep, sw: Math.round(stage.getBoundingClientRect().width)};
         }
-        return {broken, over, book, checks: document.querySelectorAll('#view .cr-check > li').length, hero: !!document.querySelector('#view .cr-hero'), flow: document.querySelectorAll('#view #fl-chat .lab-hero').length + document.querySelectorAll('#view #fl-status .place').length / 3 - 1, labs: document.querySelectorAll('#view .labs-page .lab-tile').length, notes: document.querySelectorAll('#view .note').length, gallery: !!document.querySelector('#view .gallery a[href$="template=showcase.yml"]') && !document.querySelector('#view .gallery')?.innerText.includes('불러오는 중')};
+        return {intro: (() => { const f = document.getElementById('intro-deck'); try { return f ? f.contentDocument.querySelectorAll('.slide').length : -1; } catch { return -2; } })(), broken, over, book, checks: document.querySelectorAll('#view .cr-check > li').length, hero: !!document.querySelector('#view .cr-hero'), flow: document.querySelectorAll('#view #fl-chat .lab-hero').length + document.querySelectorAll('#view #fl-status .place').length / 3 - 1, labs: document.querySelectorAll('#view .labs-page .lab-tile').length, notes: document.querySelectorAll('#view .note').length, gallery: !!document.querySelector('#view .gallery a[href$="template=showcase.yml"]') && !document.querySelector('#view .gallery')?.innerText.includes('불러오는 중')};
       })()`);
       const tag = `${w}px ${r}`;
-      const errs = page.logs.filter(l => /exception|console\.error|log\.error/.test(l));
+      const errs = page.logs.filter(l => /exception|console\.error|log\.error/.test(l) && !/cdn\.jsdelivr\.net/.test(l));   // 소개 슬라이드의 글꼴 CDN 은 로컬 점검에서 막힌다
       if (errs.length) problems.push(`${tag}: 오류 ${errs.join(' | ').slice(0, 200)}`);
       if (res.broken.length) problems.push(`${tag}: 깨진 그림 ${res.broken.slice(0, 3).join(', ')}`);
       if (res.over > 1) problems.push(`${tag}: 가로 넘침 ${res.over}px`);
@@ -74,6 +74,7 @@ for (const [w, h] of [[1280, 860], [390, 844]]) {
       if (r.startsWith('#/basics/')) { const want = await page.eval(`BASICS.LESSONS.find(l => l.id === ${JSON.stringify(r.slice(9))}).parts.reduce((a, p) => a + p.steps.length, 0)`); if (!res.hero || res.checks !== want) problems.push(`${tag}: 확장판 레슨 — 체크 ${res.checks} ≠ 단계 ${want}`); }
       if (['#/basics', '#/badges', '#/record'].includes(r) && !res.hero) problems.push(`${tag}: 코스 화면이 그려지지 않음`);
       if (r.startsWith('#/flow/') && res.flow !== 1) problems.push(`${tag}: 대화로 따라 하기 화면이 그려지지 않음`);
+      if (r === '#/intro' && (res.intro === -1 || (res.intro >= 0 && res.intro < 10))) problems.push(`${tag}: 소개 슬라이드가 열리지 않음 (${res.intro})`);
       if (r === '#/gallery' && !res.gallery) problems.push(`${tag}: 갤러리(올리기 단추·목록)가 그려지지 않음`);
       if (r.startsWith('#/note/') && res.notes !== 1) problems.push(`${tag}: 노트가 그려지지 않음`);
       if (shots) await page.shot(`${dir}${w}-${r.replace(/[#/]+/g, '-').replace(/^-|-$/g, '') || 'home'}.png`);
