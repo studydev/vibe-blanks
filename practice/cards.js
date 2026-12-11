@@ -42,14 +42,14 @@ function scene(sc) {
   return `<figure class="scene"><img src="${A(sc.img)}" alt="" loading="lazy"><figcaption><span class="sc-lbl">웹툰 ${sc.label}</span>${sc.lines.map(ln).join('')}</figcaption></figure>`;
 }
 
-// 겉: 웹툰 장면 · AI 에게(입력) · 내 손(짧게) · 이때 뜨는 권한 · 이렇게 되면 성공(기대 결과)
-// 접힘(자세히): 내 손 자세히, AI 가 쓰는 손, 볼 것, 참고, 도구별 설정 — 나중에 펼쳐서 배우는 용도
+// 겉: 웹툰 장면 · AI 에게(입력) · 직접(짧게) · 이때 뜨는 권한 · 이렇게 되면 성공(기대 결과)
+// 접힘(자세히): 직접 자세히, AI 가 쓰는 손, 볼 것, 참고, 도구별 설정 — 나중에 펼쳐서 배우는 용도
 function step(s) {
   const asks = (s.asks || []).map(a => `<div class="ask"><div class="ask-h">AI 에게${a.to ? ` <span class="to">${esc(a.to)}</span>` : ''}<button type="button" data-copy="${esc(a.pasteText ? `${a.text}\n\n${a.pasteText}` : a.text)}">복사</button></div><p>${ph(a.text)}</p>${a.pasteText ? `<pre class="paste">${esc(a.pasteText)}</pre>` : ''}</div>`).join('');
   const doBox = s.do ? `<div class="do">${ph(s.do)}</div>` : '';
   const perm = s.perm ? `<div class="perm"><div class="perm-h">이때 뜨는 권한</div>${s.perm.map(([w, what]) => `<div class="perm-r"><b>${esc(w)}</b><span>${ph(what)}</span></div>`).join('')}</div>` : '';
   const more = [];
-  if (s.me) more.push(`<p><b>내 손</b>${ph(s.me).replace(/\n/g, '<br>')}</p>`);
+  if (s.me) more.push(`<p><b>직접</b>${ph(s.me).replace(/\n/g, '<br>')}</p>`);
   if (s.hands) more.push(`<div class="hands">${s.hands.map(([h, w]) => `<span class="hand h-${h}"><b>${HANDS[h]}</b>${h === 'me' ? esc(w) : `<code>${esc(w)}</code>`}</span>`).join('')}</div>`);
   if (s.watch) more.push(`<p class="watch"><b>볼 것</b>${ph(s.watch)}</p>`);
   if (s.note) more.push(`<p class="note"><b>참고</b>${esc(s.note)}</p>`);

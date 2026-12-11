@@ -24,7 +24,7 @@ toolSel.value = Flow.tool(); toolSel.addEventListener('change', () => Flow.setTo
 
 // 진행 저장
 const KEY = 'vibe-blanks:v1';
-const EMPTY = () => ({read: [], labs: [], work: {}, egg: 0, quiz: 0});
+const EMPTY = () => ({read: [], labs: [], work: {}, egg: 0, quiz: 0, prep: []});
 const load = () => { try { return Object.assign(EMPTY(), JSON.parse(localStorage.getItem(KEY))); } catch { return EMPTY(); } };
 const save = st => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch { /* 저장 못 해도 읽기는 된다 */ } };
 let state = load();
@@ -58,7 +58,7 @@ function home() {
         <div class="hero-copy"><p>AI 에게 말로 앱을 만드는 건 이제 어렵지 않습니다.</p><p>그런데 바이브 코딩에는 아무도 말해 주지 않는 빈칸이 있습니다.</p>
           <p>잘 되던 버전이 사라지고, 파일은 집 PC 에만 있고, 대화창을 새로 열면 AI 는 어제 일을 모릅니다.</p>
           <p>「주말 어디갈까」를 만드는 서윤의 열흘을 웹툰으로 따라가 보세요.</p></div>
-        <div class="hero-actions"><a class="primary" href="#/ep/${next}">${state.read.length ? '이어서 읽기' : '1화부터 읽기'}</a><a class="ghost" href="#/labs">실습 바로 하기</a></div>
+        <div class="hero-actions"><a class="primary" href="#/ep/${next}">${state.read.length ? '이어서 읽기' : '1화부터 읽기'}</a><a class="ghost" href="#/prep">워크숍 전 준비</a><a class="ghost" href="#/labs">실습 바로 하기</a></div>
         <p class="hero-note">책장처럼 넘기며 웹툰 한 화를 읽고, 그 화의 실습을 내 AI 도구로 따라 합니다. 혼자서 할 수 있게 짰습니다.</p></div>
       <figure class="hero-webtoon"><img src="img/cut/ep3-08.webp" alt="브런치 식당에서 각자 휴대폰으로 앱을 여는 네 친구"><figcaption><b>“${esc(quote.t.replace(/\n/g, ' '))}”</b><span>친구의 한마디가 다음 기능이 된다.</span></figcaption></figure>
     </section>
@@ -280,7 +280,7 @@ function labs() {
   const tile = L => `<a class="lab-tile ${L.required ? '' : 'opt'} ${state.labs.includes(L.id) ? 'done' : ''}" href="#/lab/${L.id}"><span class="big-n">${L.ep ? Feat.icon(L.ep) : '0'}</span>
     <span class="t"><small>실습 ${L.id} · ${L.ep ? esc(Feat.label(L.ep)) : '준비'}${L.required ? '' : ' · 선택'}${state.labs.includes(L.id) ? ' · ✓ 마침' : ''}</small><b>${esc(L.title)}</b><em>${esc(L.sum || '')}</em></span></a>`;
   return `<section class="labs-page"><p class="eyebrow"><i></i>실습</p><h1>웹툰 한 화, 실습 하나</h1>
-      <p class="lead">서윤이 바이브 코딩하듯 나도 AI 도구에게 따라서 해 봅니다. 실습 0 은 워크숍 전에 집에서, 필수 실습만으로 120분 안에 끝나게 짰습니다.</p>
+      <p class="lead">서윤이 바이브 코딩하듯 나도 AI 도구에게 따라서 해 봅니다. 실습 0 은 워크숍 전에 집에서 — <a href="#/prep">사전 준비 페이지</a>에 그림으로 정리했습니다. 필수 실습만으로 120분 안에 끝나게 짰습니다.</p>
       <div class="lab-grid">${LABS.map(tile).join('')}</div>
       <div class="v-lab"><section class="plan">${Cards.plan().replace(/<div class="toc">[\s\S]*$/, '')}</section></div></section>`;
 }
@@ -322,7 +322,7 @@ document.addEventListener('click', e => {
 // ── 주소 ──
 function setView(v) {
   document.body.dataset.view = v;
-  const on = {book: 'nav-ep', lab: 'nav-lab', labs: 'nav-lab', flow: 'nav-lab', basics: 'nav-basics', note: 'nav-note', badges: 'nav-badges', record: 'nav-record'}[v];
+  const on = {prep: 'nav-prep', book: 'nav-ep', lab: 'nav-lab', labs: 'nav-lab', flow: 'nav-lab', basics: 'nav-basics', note: 'nav-note', badges: 'nav-badges', record: 'nav-record'}[v];
   for (const a of document.querySelectorAll('.main-nav a')) a.setAttribute('aria-current', String(a.id === on));
 }
 function route() {
@@ -338,6 +338,7 @@ function route() {
   if (kind === 'flow' && LABS.some(L => L.id === id)) { location.replace(`#/lab/${id}`); return; }   // 예전 주소: 실습 화면은 하나로 합쳤다(2026-12-02)
   if (kind === 'lab' && LABS.some(L => L.id === id)) { view.innerHTML = Flow.view(id); Flow.mount(view, id); title = `실습 ${id} · ${LABS.find(L => L.id === id).title}`; }
   else if (kind === 'labs') { view.innerHTML = labs(); title = `바이브 코딩 실습 · ${title}`; }
+  else if (kind === 'prep') { view.innerHTML = prepPage(); title = `사전 준비 · ${title}`; }
   else if (kind === 'basics' && id && Course.has('basics', id)) { Course.lesson(view, 'basics', id); title = `${Course.title('basics', id)} · GitHub 직접 익히기`; }
   else if (kind === 'basics') { Course.home(view, 'basics'); title = `GitHub 직접 익히기 · ${title}`; }
   else if (kind === 'badges') { Course.badges(view); title = `뱃지 · ${title}`; }
@@ -346,10 +347,42 @@ function route() {
   else if (kind === 'note' && noteOf(id)) { view.innerHTML = notePage(id); { const l = view.querySelector('.note-list'), a = l && l.querySelector('a.on'); if (a && l.scrollWidth > l.clientWidth) l.scrollLeft = a.parentElement.offsetLeft - l.offsetLeft - 8; } title = `도현의 GitHub Tips · ${noteOf(id).title}`; }
   else view.innerHTML = home();
   document.title = title;
-  setView(['lab', 'labs', 'flow', 'basics', 'badges', 'record', 'note', 'quest'].includes(kind) ? kind : 'home'); pill();
+  setView(['lab', 'labs', 'flow', 'basics', 'badges', 'record', 'note', 'quest', 'prep'].includes(kind) ? kind : 'home'); pill();
   if (location.hash !== '' && location.hash !== '#/') { window.scrollTo(0, 0); view.focus({preventScroll: true}); }
   dots();
 }
+// ── 사전 준비(#/prep): 처음 GitHub 을 쓰는 사람 기준, 단계마다 이유 · 직접/AI 에게 · 하는 법 · 이게 보이면 완료 ──
+function prepPage() {
+  const P = WORK.PREP, done = new Set(state.prep), n = P.steps.length, d = P.steps.filter(x => done.has(x.id)).length, min = P.steps.reduce((a, x) => a + x.min, 0);
+  const who = x => x.who === 'ai' ? '<span class="pw ai">🤖 AI 에게 맡기고 승인</span>' : '<span class="pw me">✋ 직접</span>';
+  const map = P.steps.map((x, i) => `<button type="button" class="pm ${done.has(x.id) ? 'on' : ''} ${x.who}" data-prep-go="${x.id}"><span class="pm-ic">${x.icon}</span><b>${i + 1}. ${esc(x.t.split(' — ')[0])}</b><small>${x.who === 'ai' ? 'AI 에게' : '직접'}${x.min ? ` · ${x.min}분` : ''}${done.has(x.id) ? ' · ✓' : ''}</small></button>`).join('<i class="pm-arr" aria-hidden="true">→</i>');
+  const step = (x, i) => `<section class="ps ${done.has(x.id) ? 'done' : ''}" id="prep-${x.id}">
+      <div class="ps-n"><span>${x.icon}</span><b>${i + 1}</b></div>
+      <div class="ps-b"><div class="ps-h"><h2>${esc(x.t)}</h2>${who(x)}${x.min ? `<span class="pmin">약 ${x.min}분</span>` : ''}</div>
+        <p class="ps-why"><b>왜?</b> ${esc(x.why)}</p>
+        ${x.choices ? `<div class="ps-choice">${x.choices.map(([a, b], k) => `<div class="${k === 0 ? 'rec' : ''}"><b>${esc(a)}</b><small>${esc(b)}</small></div>`).join('')}</div>` : ''}
+        ${x.ask ? `<div class="v-flow"><div class="msg me"><div class="who">나 → AI 도구에 이렇게</div><div class="body">${esc(x.ask)}</div><button type="button" class="copy" data-copy="${esc(x.ask)}">복사</button></div></div>` : ''}
+        ${x.how ? `<ol class="ps-how">${x.how.map(h => `<li>${esc(h)}</li>`).join('')}</ol>` : ''}
+        <div class="ps-foot">${x.link ? `<a class="btn" href="${esc(x.link[1])}" target="_blank" rel="noopener">${esc(x.link[0])} ↗</a>` : ''}<label class="ps-done"><input type="checkbox" data-prep="${x.id}" ${done.has(x.id) ? 'checked' : ''}><span><b>이게 보이면 완료</b> ${esc(x.done)}</span></label></div></div></section>`;
+  return `<div class="prep">
+    <section class="prep-hero"><div><p class="eyebrow"><i></i>워크숍 전, 집에서</p><h1>사전 준비 <span>약 ${Math.ceil(min / 10) * 10}분</span></h1>
+      <p class="lead">개발자가 아니어도 괜찮아요. <b>GitHub 을 처음 쓰는 분</b>을 기준으로 썼습니다. 직접 해야 하는 것은 ✋, AI 도구에게 맡기면 되는 것은 🤖 표시예요. 막히면 AI 도구에게 물어보면서 해도 됩니다.</p>
+      <p class="prep-why">💡 ${esc(P.why)}</p></div>
+      <div class="prep-prog"><small>준비 진행</small><b>${d} / ${n}</b><span class="pb"><i style="width:${Math.round(d / n * 100)}%"></i></span><em>${d === n ? '준비 끝! 워크숍에서 만나요 🎉' : '끝낸 단계는 아래에서 체크하세요'}</em></div></section>
+    <nav class="prep-map" aria-label="준비 순서">${map}</nav>
+    <div class="prep-legend"><span class="pw me">✋ 직접</span> 계정·비밀번호·허용처럼 내가 해야 하는 것 <span class="pw ai">🤖 AI 에게 맡기고 승인</span> 요청 문구를 복사해 AI 도구에 붙여 넣고, AI 가 하려는 일을 읽고 허용</div>
+    ${P.steps.map(step).join('')}
+    <section class="ps stuck"><div class="ps-n"><span>🧯</span></div><div class="ps-b"><h2>막혔을 때</h2><dl>${P.stuck.map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}</dl></div></section>
+    <p class="prep-next">${d === n ? '<a class="btn primary" href="#/ep/1">준비 끝 — 웹툰 1화 미리 보기 →</a>' : ''}<a class="btn" href="#/lab/0">실습 0 대화로 보기</a><a class="btn" href="#/labs">실습 전체 보기</a></p></div>`;
+}
+document.addEventListener('click', e => { const g = e.target.closest('[data-prep-go]'); if (g) document.getElementById(`prep-${g.dataset.prepGo}`)?.scrollIntoView({block: 'start', behavior: 'smooth'}); });
+document.addEventListener('change', e => {
+  const c = e.target.closest('[data-prep]'); if (!c) return;
+  const set = new Set(state.prep); c.checked ? set.add(c.dataset.prep) : set.delete(c.dataset.prep);
+  state = {...state, prep: [...set]}; save(state);
+  const y = scrollY; document.getElementById('view').innerHTML = prepPage(); scrollTo(0, y);
+});
+
 // 내 기록: 화 끝에 쓴 "내 업무라면"과 실습의 내 앱 빈칸을 모아 보여 준다(기록 지우기 카드 앞)
 function recordExtra(view) {
   const rows = EPS.filter(e => (state.work[e] || '').trim()).map(e => `<li><b>${epName(e)} · ${esc(WORK.FOCUS[e].work.map(k => WORK.word(k)[0]).join('·'))}</b><p>${esc(state.work[e])}</p></li>`).join('');
