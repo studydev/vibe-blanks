@@ -4,13 +4,13 @@
 // 필요한 전역: LABS·LAB_META(labs.data.js), KIT_PLACES(places.data.js). 모양은 flow.css(.v-flow 아래).
 (function () {
 const TOOLS = {copilot: 'Copilot', claude: 'Claude Code', codex: 'Codex'};
-const HAND = {file: ['내 컴퓨터 · 파일', 'local'], term: ['내 컴퓨터 · 터미널', 'local'], mcp: ['MCP → GitHub', 'mcp'], web: ['AI · 웹 검색', 'web'], me: ['내가 직접', 'me']};
+const HAND = {file: ['내 컴퓨터 · 파일', 'local'], term: ['내 컴퓨터 · 터미널', 'local'], mcp: ['GitHub · CLI 또는 MCP', 'mcp'], web: ['AI · 웹 검색', 'web'], me: ['내가 직접', 'me']};
 const MCP_DESC = {get_me: '연결된 내 GitHub 계정을 읽는다', create_repository: 'GitHub 에 새 저장소를 만든다', list_commits: '저장소의 커밋 기록을 읽는다',
   actions_list: '게시·검사(Actions) 실행 기록을 읽는다', issue_write: '이슈를 만들거나 고친다', list_issues: '이슈 목록을 읽는다', issue_read: '이슈 하나를 읽는다',
   create_pull_request: 'PR 을 연다', pull_request_read: 'PR 의 바뀐 파일·검사 결과를 읽는다', merge_pull_request: 'PR 을 main 에 합친다',
   pull_request_review_write: 'PR 에 검토 의견을 남긴다', get_job_logs: '실패한 검사의 기록(로그)을 읽는다', get_latest_release: '최신 릴리스를 읽는다'};
-// 출발 상태 = 사전 준비(#/prep)를 마친 상태: 빈 작업 폴더, git·gh 설치, gh 로그인, 이메일 비공개 (예전 실습 0, 2026-12-12 사전 준비로 합침)
-const BASE = {pc: {app: '빈 작업 폴더', git: 'git · gh 설치, gh 로그인', commits: '없음', branch: '—', ai: 'GitHub 에 손이 닿지 않음', cs: '없음'},
+// 출발 상태 = 사전 준비(#/prep)를 마친 상태: 빈 작업 폴더, git·gh 설치, gh 로그인(AI 는 CLI 로 GitHub 을 다룸, MCP 는 선택), 이메일 비공개 (예전 실습 0, 2026-12-12 사전 준비로 합침)
+const BASE = {pc: {app: '빈 작업 폴더', git: 'git · gh 설치, gh 로그인', commits: '없음', branch: '—', ai: 'GitHub CLI(gh) 로그인 — CLI 로 GitHub 을 다룸', cs: '없음'},
   gh: {account: '로그인됨 · 이메일 비공개', repo: '없음', issues: '없음', prs: '없음', checks: '없음', release: '없음'},
   site: {url: '없음 — 아직 나만 볼 수 있다', shows: '—'}, app: {local: {}, site: {}}};
 const ROWS = {pc: [['app', '앱'], ['git', 'git'], ['commits', '커밋'], ['branch', '브랜치 · 폴더'], ['ai', 'AI 의 GitHub 연결'], ['cs', '빌린 컴퓨터']],
@@ -78,8 +78,8 @@ function call([h, w]) {
 }
 const fold = (ln, html) => ln.fold ? `<details class="more side-fold"><summary>곁가지 — AI 가 하는 일·권한 (접어 둠)</summary>${html}</details>` : html;
 function lineHtml(L, ln, isNew) {
-  const s = L.steps[ln.i], nw = isNew ? ' new' : '';
-  const f = focusOf(L), tag = f && f.core !== undefined && ln.i !== undefined ? (f.core === ln.i ? '<span class="core-tag">핵심</span>' : '<span class="core-tag side">곁가지</span>') : '';
+  const s = L.steps[ln.i], nw = (isNew ? ' new' : '') + (s && s.optional ? ' opt-step' : '');   // 선택 단계는 옅게(안 해도 됨)
+  const f = focusOf(L), tag = f && f.core !== undefined && ln.i !== undefined ? (f.core === ln.i ? '<span class="core-tag">핵심</span>' : s && s.optional ? '' : '<span class="core-tag side">곁가지</span>') : '';
   switch (ln.k) {
     case 'scene': return `<p class="line scene${nw}">${esc(L.now)}</p>`;
     case 'step': return `<div class="line step-h${nw}" id="fl-step-${ln.i}"><span class="n">${ln.i + 1}</span><div class="t"><b>${esc(s.t)}</b>${tag}${s.optional ? '<span class="core-tag opt">선택</span>' : ''}</div>${scene(s.scene)}${s.optional ? `<p class="opt-note">🙆 ${esc(s.optional)}</p>` : ''}</div>`;
@@ -132,7 +132,7 @@ function status(L, done) {
   const tab = store.tab === 'site' ? 'site' : 'local';
   const appChanged = changed.has(`app.${tab}`);
   return `<details open class="fl-status" data-lab="${L.id}" data-done="${doneAttr}"><summary>지금 어디에 무엇이 있나</summary>
-    <div class="hands-legend"><span class="hand">파일</span><span class="hand">터미널</span><span class="hand hand-mcp">MCP</span><span class="hand hand-web">웹 검색</span><span class="hand hand-me">직접</span></div>
+    <div class="hands-legend"><span class="hand">파일</span><span class="hand">터미널</span><span class="hand hand-mcp">CLI·MCP</span><span class="hand hand-web">웹 검색</span><span class="hand hand-me">직접</span></div>
     <div class="places">${place('pc', '💻', '내 컴퓨터')}<div class="wire">git push ↑ · git pull ↓</div>${place('gh', '☁️', 'GitHub', st.gh.repo === '없음' ? ' <span class="tag off">저장소 전</span>' : '')}<div class="wire">main → Pages</div>${place('site', '🌐', '공개 사이트')}</div>
     <div class="preview"><div class="preview-tabs" role="tablist"><button type="button" role="tab" data-fl-tab="local" aria-selected="${tab === 'local'}">내 컴퓨터에서 보이는 앱</button><button type="button" role="tab" data-fl-tab="site" aria-selected="${tab === 'site'}">친구가 보는 앱</button></div>
       <div class="phone ${appChanged ? 'changed' : ''}">${miniApp(st.app[tab], tab)}</div></div>
