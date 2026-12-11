@@ -17,7 +17,7 @@ jobs:
   check:
     if: github.event_name != 'issues'
     uses: ./.github/workflows/check.yml
-  deploy:
+  build:
     needs: check
     if: >-
       always() && (needs.check.result == 'success' ||
@@ -27,11 +27,7 @@ jobs:
     permissions:
       contents: read
       issues: read
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      pages: read
     steps:
       - uses: actions/checkout@v5
       - name: 게시할 파일만 모으기 (점검 스크립트·설정 제외)
@@ -42,9 +38,24 @@ jobs:
         run: node scripts/build-gallery.mjs _site/site/gallery.js
         env:
           GITHUB_TOKEN: ${{ github.token }}
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v4
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: _site
+  # 올리기와 배포를 다른 작업으로 나눈다(공식 예제 구조). 한 작업 안에서 올린 직후 배포하면
+  # deploy-pages 가 산출물을 0개로 보는 일이 있었다(2026-12-12). 같은 실행을 다시 돌리면
+  # 예전 산출물까지 2개가 되어 또 실패하므로, 다시 배포할 땐 새 실행(workflow_dispatch)을 쓴다.
+  # action 은 모두 Node 24 판(configure-pages v6 · upload-pages-artifact v5 · deploy-pages v5).
+  deploy:
+    needs: build
+    if: always() && needs.build.result == 'success'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
