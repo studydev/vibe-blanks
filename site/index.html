@@ -6,7 +6,7 @@
 <title>바이브 코딩의 빈칸</title>
 <meta name="description" content="바이브 코딩할 때 놓치기 쉬운 것들을, 하나씩 채워 가는 이야기 — 웹툰과 GitHub 실습">
 <!-- 6단계 조립. 그림은 site/img(웹용 WebP, node scripts/build-web.mjs), 글·그리기 코드는 원본 폴더에서 그대로 읽는다.
-     주소: #/ 표지 · #/ep/<1~8|E> 웹툰 · #/labs·#/lab/<0~9> 실습 코스 · #/flow/<0~9> 대화로 따라 하기 · #/basics·#/basics/<prep|day1~5> 확장판 · #/badges · #/record · #/note/<화> 도현의 노트 -->
+     주소: #/ 표지 · #/ep/<1~8|E> 웹툰 · #/labs·#/lab/<0~9> 실습 코스 · #/flow/<0~9> 대화로 따라 하기 · #/basics·#/basics/<prep|day1~5> 확장판 · #/badges · #/record · #/note/<화> 도현의 노트 · #/quest 숨은 도전 과제(로고 3초 안에 10번 뒤에만) -->
 <link rel="stylesheet" href="../art/bubbles.css">
 <link rel="stylesheet" href="../art/comic.css">
 <link rel="stylesheet" href="../practice/cards.css">
@@ -18,7 +18,7 @@
 <body>
 <a class="skip" href="#view">본문으로</a>
 <header class="bar">
-  <a class="brand" href="#/"><span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="6" cy="5.5" r="2.4"/><circle cx="6" cy="18.5" r="2.4"/><circle cx="18" cy="12" r="2.4"/><path d="M6 7.9v8.2M6 7.9c0 3.4 4.4 4.1 9.6 4.1"/></svg></span><span><strong>바이브 코딩의 빈칸</strong><small>웹툰 + 실습 · 바이브 코딩, 그다음</small></span></a>
+  <div class="brand"><button type="button" class="logo" id="logo" aria-label="바이브 코딩의 빈칸 로고"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="6" cy="5.5" r="2.4"/><circle cx="6" cy="18.5" r="2.4"/><circle cx="18" cy="12" r="2.4"/><path d="M6 7.9v8.2M6 7.9c0 3.4 4.4 4.1 9.6 4.1"/></svg></button><a class="brand-t" href="#/"><strong>바이브 코딩의 빈칸</strong><small>웹툰 + 실습 · 바이브 코딩, 그다음</small></a></div>
   <nav class="main-nav" aria-label="주 메뉴"><a id="nav-ep" href="#/ep/1">웹툰</a><a id="nav-lab" href="#/labs">실습</a><a id="nav-note" href="#/note/1">도현의 GitHub Tips</a><a id="nav-badges" href="#/badges">뱃지</a><a id="nav-basics" href="#/basics">GitHub 직접 익히기<sup>확장</sup></a><a id="nav-record" href="#/record">내 기록</a></nav>
   <div class="top-actions">
     <a class="prog-pill" href="#/record" title="실습 진행률"><span class="pb"><i id="prog-bar"></i></span><b id="prog-pct">0%</b></a>
@@ -40,6 +40,7 @@
 <script src="../notes/notes.data.js"></script>
 <script src="../practice/places.data.js"></script>
 <script src="../course/basics.data.js"></script>
+<script src="work.js"></script>
 <script src="../art/comic.js"></script>
 <script src="../art/icons.js"></script>
 <script src="../practice/cards.js"></script>

@@ -22,7 +22,7 @@ const JEJU = [{region: '제주', name: '성산일출봉', desc: '해 뜨는 분�
 let A = p => p, noteLink = ep => `../notes/notes.html?ep=${ep}`, kitBase = '../kit/weekend-places/';
 const KEY = 'vibe-flow:v1';
 const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } };
-const store = Object.assign({line: {}, tool: 'copilot', tab: 'local'}, load());
+const store = Object.assign({line: {}, tool: 'copilot', tab: 'local', mine: {}}, load());
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch { /* 저장 못 해도 된다 */ } };
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const ph = s => esc(s).replace(/&lt;([^&]{1,40}?)&gt;/g, '<mark class="ph">&lt;$1&gt;</mark>');
@@ -30,6 +30,13 @@ const fmt = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\n/g, ' 
 const ai = () => TOOLS[store.tool] || 'AI';
 const epName = ep => ep === 'E' ? '에필로그' : `${ep}화`;
 const blank = L => (LAB_META.BLANKS[L.ep] || '').replace(/^(빈칸 \d · |\+ )/, '');
+// 빈칸 3단계(site/work.js): 요청 문구의 [앱 제목] 같은 빈칸을 내 값으로(없으면 따라 하기 기본값), ( ) 는 내가 직접 쓰는 곳
+const W = () => window.WORK;
+const txt = s => W() ? W().fill(ph(s), store.mine, true, esc) : ph(s);
+const plain = s => W() ? W().fill(s, store.mine) : s;
+const free = h => h.replace(/\(([^()]{1,40})\)/g, '<mark class="ph free">($1)</mark>');
+const focusOf = L => (W() && L.ep && W().FOCUS[L.ep]) || null;
+const isSide = (L, i) => { const f = focusOf(L); return !!f && f.core !== undefined && f.core !== i; };
 
 // ── 상태: 앞 실습은 모두 마친 것으로, 이 실습은 펼친 결과까지 ──
 function apply(st, set) {
@@ -53,44 +60,47 @@ function linesOf(L) {
     out.push({k: 'step', i});
     if (s.meFirst && s.do) out.push({k: 'do', i});
     (s.asks || []).forEach((a, j) => out.push({k: 'me', i, j}));
-    if ((s.hands || []).some(([h]) => h !== 'me')) out.push({k: 'calls', i});
+    if ((s.hands || []).some(([h]) => h !== 'me')) out.push({k: 'calls', i, fold: isSide(L, i)});
     if (!s.meFirst && s.do) out.push({k: 'do', i});
-    if (s.perm) out.push({k: 'perm', i});
+    if (s.perm) out.push({k: 'perm', i, fold: isSide(L, i)});
     out.push({k: 'result', i});
   });
   out.push({k: 'end'});
   return out;
 }
-const scene = sc => sc ? `<figure class="mini"><img src="${A(sc.img)}" alt="" loading="lazy"><figcaption><b>웹툰 ${esc(sc.label)}</b>${sc.lines.slice(0, 2).map(b => `<span>${fmt(b.t)}</span>`).join('')}</figcaption></figure>` : '';
+const scene = sc => sc ? `<figure class="mini"><img src="${A(sc.img)}" alt="" loading="lazy"><figcaption><b>웹툰 ${esc(sc.label)} → 지금 할 일</b>${sc.lines.slice(0, 2).map(b => `<span>${fmt(b.t)}</span>`).join('')}</figcaption></figure>` : '';
 function call([h, w]) {
   const [label, cls] = HAND[h] || [h, 'local'];
   const tool = w.split(/[\s(×]/)[0];
   const body = h === 'mcp' ? `<span class="tool">${esc(tool)}</span><span class="tool-desc">${esc(MCP_DESC[tool] || '')}${w.length > tool.length ? ' ' + esc(w.slice(tool.length).trim()) : ''}</span>` : `<span class="call-name">${esc(w)}</span>`;
   return `<div class="call hand-${cls}"><div class="call-h"><span class="hand">${label}</span>${h === 'mcp' || h === 'term' ? '<span class="approve">승인 창</span>' : ''}</div><div class="call-t">${body}</div></div>`;
 }
+const fold = (ln, html) => ln.fold ? `<details class="more side-fold"><summary>곁가지 — AI 가 하는 일·권한 (접어 둠)</summary>${html}</details>` : html;
 function lineHtml(L, ln, isNew) {
   const s = L.steps[ln.i], nw = isNew ? ' new' : '';
+  const f = focusOf(L), tag = f && f.core !== undefined && ln.i !== undefined ? (f.core === ln.i ? '<span class="core-tag">핵심</span>' : '<span class="core-tag side">곁가지</span>') : '';
   switch (ln.k) {
     case 'scene': return `<p class="line scene${nw}">${esc(L.now)}</p>`;
-    case 'step': return `<div class="line step-h${nw}" id="fl-step-${ln.i}"><span class="n">${ln.i + 1}</span><div class="t"><b>${esc(s.t)}</b></div>${scene(s.scene)}</div>`;
+    case 'step': return `<div class="line step-h${nw}" id="fl-step-${ln.i}"><span class="n">${ln.i + 1}</span><div class="t"><b>${esc(s.t)}</b>${tag}</div>${scene(s.scene)}</div>`;
     case 'me': { const a = s.asks[ln.j], all = a.pasteText ? `${a.text}\n\n${a.pasteText}` : a.text;
       const paste = a.pasteText ? `<details class="paste" open><summary>함께 붙여 넣을 단톡방 대화 <small>${esc(a.paste.split('/').pop())}</small></summary><pre>${esc(a.pasteText)}</pre></details>` : '';
-      return `<div class="line${nw}"><div class="msg me"><div class="who">나 → ${esc(ai())}${a.to ? ` · ${esc(a.to)}` : ''}</div><div class="body">${ph(a.text)}</div>${paste}<button type="button" class="copy" data-copy="${esc(all)}">${a.pasteText ? '대화까지 복사' : '복사'}</button></div></div>`; }
+      return `<div class="line${nw}"><div class="msg me"><div class="who">나 → ${esc(ai())}${a.to ? ` · ${esc(a.to)}` : ''}</div><div class="body" data-ask="${esc(a.text)}">${txt(a.text)}</div>${paste}<button type="button" class="copy" data-copy="${esc(plain(all))}" data-ask-copy="${esc(all)}">${a.pasteText ? '대화까지 복사' : '복사'}</button></div></div>`; }
     case 'do': return `<div class="line${nw}"><div class="call hand-me"><div class="call-h"><span class="hand">✋ 내가 직접</span></div><div class="call-t"><span class="call-do">${ph(s.do)}</span>${s.dl ? ` <a class="dl" href="${esc(s.dl)}" download>⬇ 내려받기</a>` : ''}</div></div></div>`;
-    case 'calls': return `<div class="line calls${nw}"><div class="who">${esc(ai())} 이 하는 일</div>${s.hands.filter(([h]) => h !== 'me').map(call).join('')}</div>`;
-    case 'perm': return `<div class="line note perm${nw}"><b>🔑 이때 뜨는 권한</b>${s.perm.map(([w, what]) => `<div class="perm-r"><span>${esc(w)}</span><span>${ph(what)}</span></div>`).join('')}</div>`;
+    case 'calls': return `<div class="line calls${nw}">${fold(ln, `<div class="who">${esc(ai())} 이 하는 일</div>${s.hands.filter(([h]) => h !== 'me').map(call).join('')}`)}</div>`;
+    case 'perm': return `<div class="line note perm${nw}">${fold(ln, `<b>🔑 이때 뜨는 권한</b>${s.perm.map(([w, what]) => `<div class="perm-r"><span>${esc(w)}</span><span>${ph(what)}</span></div>`).join('')}`)}</div>`;
     case 'result': {
       const more = [];
       if (s.me) more.push(`<p><b>내 손</b> ${ph(s.me).replace(/\n/g, '<br>')}</p>`);
       if (s.watch) more.push(`<p><b>볼 것</b> ${ph(s.watch)}</p>`);
       if (s.note) more.push(`<p><b>참고</b> ${esc(s.note)}</p>`);
       for (const [l, c] of s.code || []) more.push(`<div class="lbl">${esc(l)}</div><pre class="code">${ph(c)}</pre>`);
-      return `<div class="line${nw}"><div class="msg ai result"><div class="who">결과</div><div class="body"><b>✓ 이렇게 되면 성공</b>${ph(s.check)}${more.length ? `<details class="more"><summary>자세히</summary>${more.join('')}</details>` : ''}</div></div></div>`;
+      return `<div class="line${nw}"><div class="msg ai result"><div class="who">결과</div><div class="body"><b>✓ 이게 보이면 성공</b><span data-ask="${esc(s.check)}">${txt(s.check)}</span>${more.length ? `<details class="more"><summary>자세히</summary>${more.join('')}</details>` : ''}</div></div></div>`;
     }
     case 'end': {
       const i = LABS.indexOf(L), nextEp = L.ep ? ['1', '2', '3', '4', '5', '6', '7', '8', 'E'][['1', '2', '3', '4', '5', '6', '7', '8', 'E'].indexOf(L.ep) + 1] : '1';
-      const m = L.measured || {};
-      return `<div class="line lesson${nw}"><h3>✓ 실습 ${L.id} 끝 — ${esc(L.title)}</h3>
+      const m = L.measured || {}, mine = W() && W().MINE[L.id];
+      const mineBox = mine ? `<div class="mine-end"><p class="mine-k">③ 내 것으로${L.id === LABS.at(-1).id ? ' — 자유 구간' : ' — 한 번 더, 내 말로'}</p><div class="msg me"><div class="who">나 → ${esc(ai())}</div><div class="body" data-ask="${esc(mine)}" data-free="1">${free(txt(mine))}</div><button type="button" class="copy" data-copy="${esc(plain(mine))}" data-ask-copy="${esc(mine)}">복사</button></div><p class="mine-hint">( ) 안은 내가 직접 고쳐 쓴다. 빈칸 값은 위 '내 앱 빈칸'에서 바꾼다.</p></div>` : '';
+      return `<div class="line lesson${nw}"><h3>✓ 실습 ${L.id} 끝 — ${esc(L.title)}</h3>${mineBox}
         <dl><dt>남는 것</dt><dd>${esc(L.left)}</dd>${L.notes ? `<dt>알아 둘 것</dt><dd>${L.notes.map(esc).join('<br>')}</dd>` : ''}</dl>
         ${L.stuck ? `<details class="more"><summary>막혔을 때</summary><dl>${L.stuck.map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}</dl></details>` : ''}
         <details class="more"><summary>실측 (실제로 해 본 결과)</summary><p class="measured">${(m.ok || []).map(x => `<span class="ok">✓ ${esc(x)}</span>`).join('')}${(m.tbd || []).map(x => `<span class="tbd">TBD ${esc(x)}</span>`).join('')}</p></details>
@@ -110,7 +120,7 @@ function miniApp(f, where) {
   if (f.indoorOn) list = list.filter(p => p.indoor);                     // 흔한 방식: 글자 "false" 도 참으로 통과
   const url = where === 'local' ? 'localhost:8000' : '내아이디.github.io/weekend-places';
   return `<div class="url">${url}</div><div class="app ${f.broken ? 'broken-app' : ''}"><h5>주말 어디갈까</h5>
-    <div class="regions">${KIT_PLACES.regions.map(r => `<span class="${r === region ? 'on' : ''}">${r}</span>`).join('')}</div>
+    <div class="regions">${KIT_PLACES.regions.concat(f.mine && W() ? [plain('[내 지역]')] : []).map(r => `<span class="${r === region ? 'on' : ''}">${esc(r)}</span>`).join('')}</div>
     ${f.indoor ? `<div class="rain"><span class="tog ${f.indoorOn ? 'on' : ''}">☂ 실내만</span></div>` : ''}
     <ul class="cards">${list.length ? list.map(p => `<li>${f.photos ? `<img class="ph" src="${kitBase}images/${p.kind}.svg" alt="">` : ''}<b>${esc(p.name)}</b>${f.indoor && p.indoor ? '<span class="io">실내</span>' : ''}</li>`).join('') : '<li class="none">장소가 없어요</li>'}</ul></div>`;
 }
@@ -142,11 +152,24 @@ function nav() {
 const doneSteps = () => lines.slice(0, line + 1).filter(x => x.k === 'result').length;
 const curStep = () => { for (let k = line; k >= 0; k--) if (lines[k].i !== undefined) return lines[k].i; return -1; };
 const noteImg = ep => (window.NOTES || []).find(n => n.ep === ep)?.scene?.img;
+const hasBlank = L => L.steps.some(s => (s.asks || []).some(a => /\[[^\]]+\]/.test(a.text)));
+function focusBox(L) {
+  const f = focusOf(L); if (!f) return '';
+  const core = f.core !== undefined ? `<p class="fc-core">이 실습의 핵심은 <b>${f.core + 1}단계 「${esc(L.steps[f.core].t)}」</b> 하나. 나머지 단계의 자세한 내용은 접어 두었다.</p>` : '';
+  return `<div class="focus-row" aria-label="이번 화 한 줄"><span><small>개념</small>${esc(f.concept)}</span><span><small>할 일</small>${esc(f.act)}</span><span><small>보이는 결과</small>${esc(f.result)}</span></div>${core}`;
+}
+function stages(L) {
+  if (!L.ep || !W()) return '';
+  const filled = W().BLANKS.some(([k]) => (store.mine[k] || '').trim()), done = ((window.labsDone && window.labsDone()) || []).includes(L.id);
+  const st = [['①', '따라 하기', '요청 문구를 그대로 복사', true], ['②', '빈칸 채우기', '노란 빈칸을 내 앱 값으로', filled], ['③', '내 것으로', L.id === LABS.at(-1).id ? '끝에서 자유 구간' : '끝에서 한 번 더, 내 말로', done]];
+  const form = `<details class="mine-box" ${hasBlank(L) ? 'open' : ''}><summary>✏️ 내 앱 빈칸 <small>요청 문구의 노란 칸 — 이 브라우저에만 저장</small></summary><div class="mine-grid">${W().BLANKS.map(([k, l, d]) => `<label><span>${esc(l)}</span><input data-mine="${k}" value="${esc(store.mine[k] || '')}" placeholder="${esc(d)}" maxlength="60"></label>`).join('')}</div><p class="mine-hint">비워 두면 따라 하기 기본값(흐린 노랑)이 들어간다.</p></details>`;
+  return `<ol class="stages">${st.map(([n, t, d, on]) => `<li class="${on ? 'on' : ''}"><b>${n} ${t}</b><small>${d}</small></li>`).join('')}</ol>${form}`;
+}
 function head() {
   const img = L.ep && noteImg(L.ep);
   return `<div class="lab-hero"><div class="lh-t"><p class="lh-k">실습 ${L.id}${L.ep && window.Feat ? ` · ${Feat.pill(L.ep)}` : ' · 시작 전'}${L.required ? '' : ' <span class="opt">선택</span>'}</p><h2>${esc(L.title)}</h2><p class="lh-sum">${esc(L.sum || '')}</p>
     ${L.ep ? `<p class="lh-links"><a href="#/ep/${L.ep}">📖 웹툰 ${epName(L.ep)} 다시 보기</a><a href="${noteLink(L.ep)}" data-note="${L.ep}">📒 도현의 GitHub Tips</a></p>` : ''}</div>
-    ${img ? `<figure class="lh-img"><img src="${A(img)}" alt="웹툰 ${epName(L.ep)}에서 도현이 방법을 알려 주는 장면"></figure>` : ''}</div>`;
+    ${img ? `<figure class="lh-img"><img src="${A(img)}" alt="웹툰 ${epName(L.ep)}에서 도현이 방법을 알려 주는 장면"></figure>` : ''}</div>${focusBox(L)}${stages(L)}`;
 }
 function render(scroll = true) {
   const chat = root.querySelector('#fl-chat');
@@ -203,6 +226,19 @@ function key(e) {
   else if (e.key === 'ArrowLeft') { e.preventDefault(); go(line - 1); }
 }
 document.addEventListener('keydown', key);
-window.Flow = {view, mount, TOOLS, stepHtml, statusHtml: (L, doneSet) => status(L, doneSet), scene, setAsset: fn => { A = fn; }, setNoteLink: fn => { noteLink = fn; }, setKitBase: b => { kitBase = b; },
+// 내 앱 빈칸: 글자를 칠 때마다 요청 문구와 복사할 글만 바꾼다(대화 전체를 다시 그리면 입력칸이 포커스를 잃는다)
+function refreshAsks() {
+  if (!root?.isConnected) return;
+  for (const el of root.querySelectorAll('[data-ask]')) el.innerHTML = el.dataset.free ? free(txt(el.dataset.ask)) : txt(el.dataset.ask);
+  for (const b of root.querySelectorAll('[data-ask-copy]')) b.dataset.copy = plain(b.dataset.askCopy);
+  const st = root.querySelector('.stages'); if (st) st.outerHTML = stages(L).replace(/<details[\s\S]*$/, '');
+  root.querySelector('#fl-status').innerHTML = status(L, doneSteps());
+}
+document.addEventListener('input', e => {
+  const m = e.target.closest('[data-mine]'); if (!m || !root?.contains(m)) return;
+  store.mine = {...store.mine, [m.dataset.mine]: m.value}; save(); refreshAsks();
+});
+
+window.Flow = {view, mount, TOOLS, mine: () => ({...store.mine}), stepHtml, statusHtml: (L, doneSet) => status(L, doneSet), scene, setAsset: fn => { A = fn; }, setNoteLink: fn => { noteLink = fn; }, setKitBase: b => { kitBase = b; },
   tool: () => store.tool, setTool: t => { store.tool = t; save(); if (root?.isConnected) render(false); }};
 })();

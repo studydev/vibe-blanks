@@ -24,7 +24,8 @@ toolSel.value = Flow.tool(); toolSel.addEventListener('change', () => Flow.setTo
 
 // 진행 저장
 const KEY = 'vibe-blanks:v1';
-const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {read: [], labs: []}; } catch { return {read: [], labs: []}; } };
+const EMPTY = () => ({read: [], labs: [], work: {}, egg: 0, quiz: 0});
+const load = () => { try { return Object.assign(EMPTY(), JSON.parse(localStorage.getItem(KEY))); } catch { return EMPTY(); } };
 const save = st => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch { /* 저장 못 해도 읽기는 된다 */ } };
 let state = load();
 const isRead = ep => state.read.includes(ep);
@@ -62,6 +63,9 @@ function home() {
       <figure class="hero-webtoon"><img src="img/cut/ep3-08.webp" alt="브런치 식당에서 각자 휴대폰으로 앱을 여는 네 친구"><figcaption><b>“${esc(quote.t.replace(/\n/g, ' '))}”</b><span>친구의 한마디가 다음 기능이 된다.</span></figcaption></figure>
     </section>
     <section class="outcome-band"><span>이 웹툰에서 따라갈 것</span><b>나 혼자 쓰던 앱</b><i aria-hidden="true">→</i><b>어디서든 이어 가고, 함께 쓰고, AI 여럿과 키우는 서비스</b><em>DB 없이 · JSON · Pages</em></section>
+    <section class="sect work-dict"><h2>회사 말로 바꾸면 <small>GitHub 말이 낯설면 이 표부터</small></h2>
+      <div class="wd-grid">${WORK.DICT.map(([k, en, w, d]) => `<div class="wd"><b>${esc(k)}</b><i aria-hidden="true">=</i><span class="w">${esc(w)}</span><small>${esc(d)}</small></div>`).join('')}</div>
+      <p class="wd-ex">예: <b>최종_최종_진짜최종.pptx</b> 를 만드는 대신 커밋 메모로 버전을 남기고, 메일로 파일을 돌리는 대신 공유 링크(Pages)를 보낸다.</p></section>
     <section class="sect"><h2>빈칸 여덟 개 <small>${state.read.length ? `${state.read.filter(e => e !== 'E').length} / 8 채움` : '화를 읽을 때마다 하나씩 채워집니다'}</small></h2>
       <p class="part-lbl">1부 이어 가기 — 일이 끊기는 빈칸</p><div class="blks">${['1', '2', '3', '4'].map(blank).join('')}</div>
       <p class="part-lbl">2부 넓혀 가기 — 혼자서는 좁은 빈칸</p><div class="blks">${['5', '6', '7', '8'].map(blank).join('')}</div>
@@ -76,6 +80,14 @@ function home() {
 // 책 하나에 모든 화가 이어진다: 화마다 컷 8개 + 끝 펼침면(왼쪽: 이번 화에서 채운 빈칸·도현의 노트, 오른쪽: 직접 해 보기)
 const ITEMS = EPS.flatMap(ep => [...SHOTS.filter(s => s.id.split('-')[0] === ep).map(s => ({ep, kind: 'cut', s})), {ep, kind: 'end-l'}, {ep, kind: 'end-r'}]);
 const blankBox = ep => `<i>${ep === 'E' ? '+' : ep}</i>`;
+// 회사 말 한 줄(커밋 = 저장 + 메모)과 "내 업무라면 어디에 쓸까?" 한 줄 쓰기(내 기록에 모인다)
+const workLine = ep => `<p class="end-work"><b>회사 말로</b>${WORK.FOCUS[ep].work.map(k => { const w = WORK.word(k); return `${esc(w[0])} = ${esc(w[2])}`; }).join(' · ')}</p>`;
+const myWork = ep => `<label class="end-mine"><span>✍️ 내 업무라면 어디에 쓸까?</span><input data-work="${ep}" value="${esc(state.work[ep] || '')}" placeholder="예: ${esc(WORK.FOCUS[ep].example)}" maxlength="120"></label>`;
+document.addEventListener('input', e => {
+  const w = e.target.closest('[data-work]'); if (!w) return;
+  const work = {...state.work}; w.value.trim() ? (work[w.dataset.work] = w.value) : delete work[w.dataset.work];
+  state = {...state, work}; save(state);
+});
 function endLeft(ep) {
   const n = noteOf(ep);
   if (ep === 'E') return `<div class="end-in"><p class="end-k">에필로그 끝</p><p class="end-lbl">바이브 코딩의 빈칸, 다 채웠다</p>
@@ -84,6 +96,7 @@ function endLeft(ep) {
   return `<div class="end-in"><p class="end-k">${epName(ep)} 끝</p><p class="end-lbl">이번 화에서 채운 빈칸</p>
     <div class="end-blank"><i>${Feat.icon(ep)}</i><b>${esc(blankName(ep))}</b><small>${esc(Feat.label(ep))}</small></div>
     <figure class="end-say"><img src="img/ref/char-dohyun-face.webp" alt=""><blockquote>${esc(n.learned)}</blockquote></figure>
+    ${workLine(ep)}${myWork(ep)}
     <button type="button" class="btn note-btn" data-open-note="${ep}">📒 도현의 GitHub Tips 펼치기</button></div>`;
 }
 function endRight(ep) {
@@ -96,7 +109,7 @@ function endRight(ep) {
 const pageHtml = (it, k) => `<section class="bk-page ${it.kind}" data-k="${k}" data-ep="${it.ep}" hidden>${it.kind === 'cut' ? Comic.panel(it.s) : it.kind === 'end-l' ? endLeft(it.ep) : endRight(it.ep)}<span class="bk-folio">${k + 1}</span></section>`;
 
 function bookView() {
-  return `<section class="ep-head bk-head"><p class="eyebrow" id="bk-part"></p><h1 id="bk-title"></h1><span class="feat-pill" id="bk-blank"></span></section>
+  return `<section class="ep-head bk-head"><p class="eyebrow" id="bk-part"></p><h1 id="bk-title"></h1><span class="feat-pill" id="bk-blank"></span><p class="bk-focus" id="bk-focus"></p></section>
     <div class="book">
       <div class="bk-stage v-comic" id="bk-stage" tabindex="0" aria-roledescription="만화책" aria-label="웹툰. 왼쪽·오른쪽 화살표 키나 화면 왼쪽·오른쪽을 눌러 넘깁니다.">${ITEMS.map(pageHtml).join('')}</div>
       <div class="bk-bar"><button type="button" class="bk-nav" data-turn="-1"><span aria-hidden="true">‹</span> 앞 장</button><span class="bk-mid"><button type="button" class="bk-play" id="bk-play" aria-pressed="false" title="대사 듣기 (스페이스)"><span class="ic">▶</span><span class="tx">듣기</span></button><label class="bk-rate" title="재생 속도">속도 <input type="range" id="bk-rate" min="0.75" max="2" step="0.05"><output id="bk-rate-v"></output></label><span class="bk-count" id="bk-count" aria-live="polite"></span></span><button type="button" class="bk-nav" data-turn="1">다음 장 <span aria-hidden="true">›</span></button></div>
@@ -147,6 +160,7 @@ const Book = (() => {
     document.getElementById('bk-part').textContent = PART[ep];
     document.getElementById('bk-title').textContent = `${epName(ep)} 「${Comic.TITLE[ep][0]}」`;
     document.getElementById('bk-blank').innerHTML = `${Feat.icon(ep)}<span>${esc(blankName(ep))} · ${esc(Feat.label(ep))}</span>`;
+    { const f = WORK.FOCUS[ep]; document.getElementById('bk-focus').innerHTML = `<b>이번 화</b><span><small>개념</small>${esc(f.concept)}</span><span><small>할 일</small>${esc(f.act)}</span><span><small>보이는 결과</small>${esc(f.result)}</span>`; }
     document.getElementById('bk-count').textContent = `${epName(ep)} · ${v.map(k => k + 1).join('–')} / ${pages.length}쪽`;
     document.getElementById('bk-progress').style.width = `${((v.at(-1) + 1) / pages.length) * 100}%`;
     document.querySelector('[data-turn="-1"]').disabled = cur === 0;
@@ -175,11 +189,11 @@ const Book = (() => {
     mode();
     document.fonts.ready.then(measure);
     stage.addEventListener('click', e => {
-      if (e.target.closest('a, button')) return;
+      if (e.target.closest('a, button, input, label')) return;
       const r = stage.getBoundingClientRect(); turn(e.clientX < r.left + r.width / 2 ? -1 : 1);
     });
     let sx = null;
-    stage.addEventListener('pointerdown', e => { sx = e.clientX; });
+    stage.addEventListener('pointerdown', e => { sx = e.target.closest('input') ? null : e.clientX; });
     stage.addEventListener('pointerup', e => { if (sx !== null && Math.abs(e.clientX - sx) > 50) { e.preventDefault(); turn(e.clientX < sx ? 1 : -1); } sx = null; });
     view.querySelector('.book').addEventListener('click', e => {
       const t = e.target.closest('[data-turn]'); if (t) turn(Number(t.dataset.turn));
@@ -271,19 +285,21 @@ function labs() {
       <div class="v-lab"><section class="plan">${Cards.plan().replace(/<div class="toc">[\s\S]*$/, '')}</section></div></section>`;
 }
 
+// Tips 맨 위: 회사 말로 하면 + 내 업무 예시
+const workBox = ep => { const f = WORK.FOCUS[ep]; return `<aside class="work-box"><b>🏢 회사 말로 하면</b><p>${f.work.map(k => { const w = WORK.word(k); return `<span><b>${esc(w[0])}</b> = ${esc(w[2])} <small>${esc(w[3])}</small></span>`; }).join('')}</p><p class="ex">내 업무라면 — ${esc(state.work[ep] || f.example)}${state.work[ep] ? ' <small>(내가 쓴 것)</small>' : ' <small>(예시)</small>'}</p></aside>`; };
 // 도현의 GitHub Tips: 다른 코스 화면처럼 왼쪽 목록(1~8화 + 에필로그) + 오른쪽 본문
 function notePage(ep) {
   const items = EPS.map(e => { const n = noteOf(e); return `<li><a class="${e === ep ? 'on' : ''}" href="#/note/${e}" ${e === ep ? 'aria-current="page"' : ''}><span class="note-ic">${Feat.icon(e)}</span><span><small>${e === 'E' ? '에필로그' : e + '화'} · ${esc(n.feat)}</small><b>${esc(n.title)}</b></span></a></li>`; }).join('');
   return `<div class="v-course"><div class="cr-wrap note-wrap"><aside class="cr-side"><a class="cr-back" href="#/ep/${ep}">← ${epName(ep)} 웹툰으로</a><h2>도현의 GitHub Tips</h2>
       <ol class="cr-lessons note-list">${items}</ol></aside>
-    <main class="cr-main"><div class="v-note">${Notes.note(noteOf(ep))}</div></main></div></div>`;
+    <main class="cr-main">${workBox(ep)}<div class="v-note">${Notes.note(noteOf(ep))}</div></main></div></div>`;
 }
 
 // ── 노트 서랍 ──
 const drawer = document.getElementById('drawer'), scrim = document.getElementById('scrim');
 let lastFocus = null;
 function openNote(ep) {
-  document.getElementById('drawer-body').innerHTML = Notes.note(noteOf(ep));
+  document.getElementById('drawer-body').innerHTML = workBox(ep) + Notes.note(noteOf(ep));
   lastFocus = document.activeElement;
   drawer.hidden = scrim.hidden = false; document.body.classList.add('noscroll');
   document.getElementById('drawer-close').focus();
@@ -325,14 +341,77 @@ function route() {
   else if (kind === 'basics' && id && Course.has('basics', id)) { Course.lesson(view, 'basics', id); title = `${Course.title('basics', id)} · GitHub 직접 익히기`; }
   else if (kind === 'basics') { Course.home(view, 'basics'); title = `GitHub 직접 익히기 · ${title}`; }
   else if (kind === 'badges') { Course.badges(view); title = `뱃지 · ${title}`; }
-  else if (kind === 'record') { Course.record(view); title = `내 기록 · ${title}`; }
+  else if (kind === 'record') { Course.record(view); recordExtra(view); title = `내 기록 · ${title}`; }
+  else if (kind === 'quest') { if (!state.egg) { location.replace('#/'); return; } view.innerHTML = Quest.view(); title = `숨은 도전 과제 · ${title}`; }
   else if (kind === 'note' && noteOf(id)) { view.innerHTML = notePage(id); { const l = view.querySelector('.note-list'), a = l && l.querySelector('a.on'); if (a && l.scrollWidth > l.clientWidth) l.scrollLeft = a.parentElement.offsetLeft - l.offsetLeft - 8; } title = `도현의 GitHub Tips · ${noteOf(id).title}`; }
   else view.innerHTML = home();
   document.title = title;
-  setView(['lab', 'labs', 'flow', 'basics', 'badges', 'record', 'note'].includes(kind) ? kind : 'home'); pill();
+  setView(['lab', 'labs', 'flow', 'basics', 'badges', 'record', 'note', 'quest'].includes(kind) ? kind : 'home'); pill();
   if (location.hash !== '' && location.hash !== '#/') { window.scrollTo(0, 0); view.focus({preventScroll: true}); }
   dots();
 }
+// 내 기록: 화 끝에 쓴 "내 업무라면"과 실습의 내 앱 빈칸을 모아 보여 준다(기록 지우기 카드 앞)
+function recordExtra(view) {
+  const rows = EPS.filter(e => (state.work[e] || '').trim()).map(e => `<li><b>${epName(e)} · ${esc(WORK.FOCUS[e].work.map(k => WORK.word(k)[0]).join('·'))}</b><p>${esc(state.work[e])}</p></li>`).join('');
+  const mine = Flow.mine(), vals = WORK.BLANKS.filter(([k]) => (mine[k] || '').trim()).map(([k, l]) => `<li><b>${esc(l)}</b><p>${esc(mine[k])}</p></li>`).join('');
+  const html = `<section class="cr-card"><h3><span class="ic">🏢</span>내 업무라면 <small>화 끝마다 쓴 한 줄</small></h3>${rows ? `<ul class="cr-memos">${rows}</ul>` : '<p class="hint">웹툰 화 끝 쪽의 "내 업무라면 어디에 쓸까?"에 한 줄씩 쓰면 여기에 모여요.</p>'}</section>
+    <section class="cr-card"><h3><span class="ic">✏️</span>내 앱 빈칸 <small>실습 요청 문구에 들어가는 값</small></h3>${vals ? `<ul class="cr-memos">${vals}</ul>` : '<p class="hint">아직 채운 빈칸이 없어요. 실습 화면의 "내 앱 빈칸"에서 채워요.</p>'}</section>`;
+  const last = view.querySelector('.cr-main > .cr-card:last-of-type');
+  last ? last.insertAdjacentHTML('beforebegin', html) : view.querySelector('.cr-main')?.insertAdjacentHTML('beforeend', html);
+}
+
+// ── 숨은 도전 과제: 로고를 3초 안에 10번 → 1차 관문(이름 ↔ 설명 잇기, 매번 섞음) → 2차 관문(휴대폰 웹 게임 → Pages → 이슈로 제출) ──
+const Quest = (() => {
+  let taps = [], pick = null;
+  const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  function quiz() {
+    const set = shuffle(WORK.QUIZ).slice(0, 6);
+    return `<div class="qz" id="qz"><div class="qz-col"><p class="qz-h">기능 이름</p>${shuffle(set).map(q => `<button type="button" class="qz-n" data-qn="${esc(q.k)}">${esc(q.name)}</button>`).join('')}</div>
+      <div class="qz-col"><p class="qz-h">설명 조각</p>${shuffle(set).map(q => `<button type="button" class="qz-d" data-qd="${esc(q.k)}">${esc(q.d)}</button>`).join('')}</div></div>
+      <p class="hint" id="qz-msg" aria-live="polite">이름 하나를 누르고, 맞는 설명을 누르세요. 6쌍을 모두 이으면 2차 관문이 열립니다.</p>`;
+  }
+  function gate2() {
+    const Q = WORK.QUEST;
+    return `<section class="cr-card" id="gate2"><h3><span class="ic">📱</span>2차 관문 — 휴대폰으로 노는 웹 게임 <small>바이브 코딩 → 내 저장소 → Pages</small></h3>
+      <p>바이브 코딩으로 <b>휴대폰 장치</b>(흔들기·기울기·진동·카메라 등)를 쓰는 웹 게임을 만들어 <b>내 저장소</b>에 올리고, <b>Pages</b> 로 배포해 휴대폰으로 플레이하세요.</p>
+      <ol class="q-steps">${Q.steps.map(t => `<li>${esc(t)}</li>`).join('')}</ol>
+      <div class="v-flow"><div class="msg me"><div class="who">시작 요청 문구</div><div class="body">${esc(Q.prompt)}</div><button type="button" class="copy" data-copy="${esc(Q.prompt)}">복사</button></div></div>
+      <details class="cr-more"><summary>💡 힌트 (막힐 때만)</summary><dl>${Q.hints.map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}</dl></details>
+      <p class="q-judge">🏆 ${esc(Q.judge)}</p>
+      <p><a class="btn primary" href="${esc(Q.submit)}" target="_blank" rel="noopener">이슈 양식으로 제출하기 →</a></p>
+      <p class="hint">제출한 이슈는 공개 저장소에 남아 누구나 볼 수 있어요. 공개 주소와 저장소 주소만 적고, 개인 정보는 적지 마세요.</p></section>`;
+  }
+  function view() {
+    return `<div class="v-course quest"><div class="cr-wrap single"><main class="cr-main">
+      <section class="cr-hero home"><div><p class="crumb">숨은 도전 과제</p><h1>찾았네요 🎉</h1><p class="goal">메뉴에 없는 숨은 도전 과제입니다. 관문 둘을 지나면 특별 상에 도전할 수 있어요.</p></div><div class="cr-badge ${state.quiz ? 'on' : ''}"><small>1차 관문</small><b class="pct">${state.quiz ? '통과' : '도전 중'}</b></div></section>
+      <section class="cr-card"><h3><span class="ic">🧩</span>1차 관문 — 이름과 설명 잇기 <small>매번 다르게 섞여요</small></h3>${state.quiz ? '<p class="qz-ok">✓ 통과했어요. <button type="button" class="btn" data-qz-again>다시 풀기</button></p>' : quiz()}</section>
+      ${state.quiz ? gate2() : '<section class="cr-card locked"><h3><span class="ic">🔒</span>2차 관문</h3><p class="hint">1차 관문을 지나면 열립니다.</p></section>'}
+    </main></div></div>`;
+  }
+  function tap(e) {
+    const now = Date.now(); taps = taps.filter(t => now - t < 3000).concat(now);
+    const logo = e.currentTarget; logo.classList.remove('tap'); void logo.offsetWidth; logo.classList.add('tap');
+    if (taps.length >= 10) { taps = []; state = {...state, egg: 1}; save(state); location.hash = '#/quest'; }
+  }
+  document.addEventListener('click', e => {
+    const v = e.target.closest('.quest'); if (!v) return;
+    if (e.target.closest('[data-qz-again]')) { state = {...state, quiz: 0}; save(state); v.outerHTML = view(); return; }
+    const n = e.target.closest('[data-qn]:not(.ok)'), d = e.target.closest('[data-qd]:not(.ok)');
+    if (n) { v.querySelectorAll('.qz-n.sel').forEach(b => b.classList.remove('sel')); n.classList.add('sel'); pick = n.dataset.qn; return; }
+    if (d && pick) {
+      const nb = v.querySelector(`.qz-n[data-qn="${CSS.escape(pick)}"]`), msg = v.querySelector('#qz-msg');
+      if (d.dataset.qd === pick) {
+        nb.classList.remove('sel'); nb.classList.add('ok'); d.classList.add('ok'); nb.disabled = d.disabled = true; pick = null;
+        const left = v.querySelectorAll('.qz-n:not(.ok)').length;
+        msg.textContent = left ? `맞았어요! ${left}쌍 남았어요.` : '모두 이었어요! 2차 관문이 열립니다.';
+        if (!left) { state = {...state, quiz: 1}; save(state); setTimeout(() => { if (!v.isConnected) return; v.outerHTML = view(); document.getElementById('gate2')?.scrollIntoView({block: 'start', behavior: 'smooth'}); }, 600); }
+      } else { d.classList.remove('bad'); void d.offsetWidth; d.classList.add('bad'); msg.textContent = '아쉬워요, 다른 설명을 골라 보세요.'; }
+    }
+  });
+  document.getElementById('logo').addEventListener('click', tap);
+  return {view};
+})();
+
 // 실습은 대화를 끝까지 펼치면 마친 것으로 친다(체크리스트 없음 — 2026-12-02 사용자). 뱃지·진행률도 여기서 켠다.
 window.labsDone = () => state.labs;
 window.onFlowDone = id => { if (!state.labs.includes(id)) { mark('labs', id); Course.complete('vibe', id); pill(); } };

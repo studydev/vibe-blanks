@@ -181,3 +181,32 @@
     .status { padding: 12px 14px 24px; }
   }
 }
+
+/* 2026-12-11 개선: 이번 화 한 줄 · 빈칸 3단계 · 핵심/곁가지 · ③ 내 것으로 */
+.v-flow .focus-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 12px 0 0; }
+.v-flow .focus-row span { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 8px 12px; font-weight: 700; font-size: 14px; line-height: 1.4; }
+.v-flow .focus-row small { display: block; color: var(--accent); font-size: 11.5px; font-weight: 800; }
+.v-flow .fc-core { margin: 8px 2px 0; font-size: 13.5px; color: var(--muted); }
+.v-flow .stages { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 0; margin: 10px 0 0; }
+.v-flow .stages li { border: 1.5px dashed #b4bfd0; border-radius: 12px; padding: 7px 12px; line-height: 1.35; color: var(--muted); }
+.v-flow .stages li b { display: block; font-size: 14px; }
+.v-flow .stages li small { font-size: 12px; }
+.v-flow .stages li.on { border-style: solid; border-color: var(--accent); background: var(--soft); color: var(--ink); }
+.v-flow .stages li.on b { color: var(--accent); }
+.v-flow .mine-box { margin: 10px 0 0; border: 1px solid var(--line); border-radius: 12px; padding: 8px 14px; background: #fffdf3; }
+.v-flow .mine-box summary { cursor: pointer; font-weight: 800; }
+.v-flow .mine-box summary small { font-weight: 500; color: var(--muted); margin-left: 6px; }
+.v-flow .mine-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 8px 12px; margin: 10px 0 4px; }
+.v-flow .mine-grid label { display: grid; gap: 3px; font-size: 12.5px; font-weight: 700; color: var(--muted); }
+.v-flow .mine-grid input { font: inherit; font-size: 16px; font-weight: 500; border: 1px solid #c7d2e2; border-radius: 8px; padding: 6px 10px; color: var(--ink); background: #fff; min-width: 0; }
+.v-flow .mine-hint { margin: 4px 0 0; font-size: 12.5px; color: var(--muted); }
+.v-flow .msg mark.ph.fill, .v-flow mark.ph.fill { background: #ffd84d; }
+.v-flow .msg mark.ph.dflt, .v-flow mark.ph.dflt { background: #fff4c7; font-weight: 600; }
+.v-flow .msg mark.ph.free, .v-flow mark.ph.free { background: #ffe1cf; color: #9a3412; }
+.v-flow .core-tag { display: inline-block; margin-left: 8px; font-size: 11.5px; font-weight: 800; color: #fff; background: var(--accent); border-radius: 99px; padding: 1px 9px; vertical-align: 2px; }
+.v-flow .core-tag.side { background: #e2e8f0; color: var(--muted); }
+.v-flow .side-fold > summary { cursor: pointer; font-size: 13px; color: var(--muted); font-weight: 700; }
+.v-flow .mine-end { margin: 6px 0 12px; padding: 10px 12px; border: 1.5px solid #f4c9a8; border-radius: 12px; background: #fffaf5; }
+.v-flow .mine-k { margin: 0 0 6px; font-weight: 800; color: #c2410c; }
+.v-flow .mine-end .msg { max-width: none; }
+@media (max-width: 640px) { .v-flow .focus-row, .v-flow .stages { grid-template-columns: 1fr; } }
