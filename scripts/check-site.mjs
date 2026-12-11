@@ -92,6 +92,30 @@ for (const [w, h] of [[1280, 860], [390, 844]]) {
       return {lit, pressed, turned, after: count(), rate: document.getElementById('bk-rate-v').textContent};
     })()`);
     if (!voice.lit || voice.pressed !== 'true' || !voice.turned) problems.push(`${w}px 대사 듣기: ${JSON.stringify(voice)}`);
+    // 화 끝에서 멈춤: 1화 마지막 컷에서 듣기 → 화 끝 오른쪽 쪽(실습 안내)에 닿으면 저절로 멈추고 2화로 넘어가지 않는다(2026-12-12)
+    await page.eval(`(async () => { location.hash = '#/ep/1'; await new Promise(r => setTimeout(r, 400));
+      const open = () => [...document.querySelectorAll('#bk-stage .bk-page:not([hidden])')];
+      for (let k = 0; k < 20 && !open().some(pg => pg.querySelector('.panel[data-id="1-8"]')); k++) { document.querySelector('.bk-nav[data-turn="1"]').click(); await new Promise(r => setTimeout(r, 900)); } })()`);
+    await page.sleep(400);
+    const pos2 = await page.eval(`(() => { const b = document.getElementById('bk-play'); b.scrollIntoView({block: 'center'}); const r = b.getBoundingClientRect(); return {x: r.x + r.width / 2, y: r.y + r.height / 2}; })()`);
+    await page.click(pos2.x, pos2.y);
+    const endStop = await page.eval(`(async () => {
+      const started = Player.playing();
+      for (let k = 0; k < 160 && Player.playing(); k++) await new Promise(r => setTimeout(r, 250));
+      await new Promise(r => setTimeout(r, 1500));
+      const open = [...document.querySelectorAll('#bk-stage .bk-page:not([hidden])')];
+      return {started, playing: Player.playing(), lab: open.some(pg => pg.classList.contains('end-r')), ep: open.map(pg => pg.dataset.ep).join(','), count: document.getElementById('bk-count').textContent};
+    })()`);
+    if (!endStop.started || endStop.playing || !endStop.lab || endStop.ep.includes('2')) problems.push(`${w}px 화 끝에서 듣기 멈춤: ${JSON.stringify(endStop)}`);
+    // 실습하고 돌아와 실습 쪽에서 다시 듣기 → 2화로 이어 간다
+    const pos3 = await page.eval(`(() => { const b = document.getElementById('bk-play'); const r = b.getBoundingClientRect(); return {x: r.x + r.width / 2, y: r.y + r.height / 2}; })()`);
+    await page.click(pos3.x, pos3.y);
+    const resume = await page.eval(`(async () => {
+      const ep = () => [...document.querySelectorAll('#bk-stage .bk-page:not([hidden])')].map(pg => pg.dataset.ep).join(',');
+      for (let k = 0; k < 60 && !ep().includes('2'); k++) await new Promise(r => setTimeout(r, 250));
+      const r = {ep: ep(), playing: Player.playing()}; if (Player.playing()) document.getElementById('bk-play').click(); return r;
+    })()`);
+    if (!resume.ep.includes('2')) problems.push(`${w}px 실습 쪽에서 다시 듣기 → 2화: ${JSON.stringify(resume)}`);
     // 실습 마침: 실습 1 을 '끝까지 펼치기' → 마친 실습·진행률·뱃지가 켜진다(체크리스트 없음, 2026-12-02)
     await page.eval(`location.hash = '#/lab/1'`); await page.sleep(400);
     const badge = await page.eval(`(async () => {
@@ -195,7 +219,7 @@ for (const [w, h] of [[1280, 860], [390, 844]]) {
     const filled = await page.eval(`document.querySelectorAll('#dots .dot.on').length`);
     if (filled !== 9) problems.push(`${w}px 끝까지 넘겼는데 채워진 빈칸 ${filled} / 9`);
     console.log(`${w}px: 내 앱 빈칸 → 복사 문구 ${mine.copy ? '반영' : '안 됨'}, 내 업무라면 → 내 기록 ${work.rec ? '모임' : '안 모임'}, 도전 과제 잠김 ${locked ? '확인' : '안 됨'} → 로고 10번 ${quest.at} → 퀴즈 ${quest.pairs}쌍 → 2차 관문 ${quest.gate2 ? '열림' : '안 열림'}`);
-    console.log(`${w}px: 화면 ${routes.length}개, 듣기 → 말풍선 강조 ${voice.lit ? '됨' : '안 됨'}·저절로 넘김 ${voice.turned ? voice.after : '안 됨'}(속도 ${voice.rate}), 실습 1 끝까지 → 뱃지 ${badge.on ? '켜짐' : '안 켜짐'}·진행률 ${badge.pct}, 대화 화면 실습 5 를 ${flow.n}번 '다음'으로 끝까지(내 말 ${flow.me}·한 일 ${flow.calls}·바뀐 줄 ${flow.changed}), 노트 서랍 폭 ${drawer.dw}px, 끝까지 ${turns.n}번 넘김(${turns.last}), 채운 빈칸 ${filled}/9`);
+    console.log(`${w}px: 화면 ${routes.length}개, 듣기 → 말풍선 강조 ${voice.lit ? '됨' : '안 됨'}·저절로 넘김 ${voice.turned ? voice.after : '안 됨'}(속도 ${voice.rate})·화 끝 실습 쪽에서 멈춤 ${endStop.lab && !endStop.playing ? endStop.count : '안 됨'} → 다시 듣기 ${resume.ep.includes('2') ? '2화로' : '안 넘어감'}, 실습 1 끝까지 → 뱃지 ${badge.on ? '켜짐' : '안 켜짐'}·진행률 ${badge.pct}, 대화 화면 실습 5 를 ${flow.n}번 '다음'으로 끝까지(내 말 ${flow.me}·한 일 ${flow.calls}·바뀐 줄 ${flow.changed}), 노트 서랍 폭 ${drawer.dw}px, 끝까지 ${turns.n}번 넘김(${turns.last}), 채운 빈칸 ${filled}/9`);
   } finally { await close(); }
 }
 
