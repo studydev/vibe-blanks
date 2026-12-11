@@ -217,7 +217,9 @@ const Player = (() => {
   const audio = new Audio(); audio.preload = 'auto';
   const KEY = 'vibe-voice:v1';
   let rate = (() => { try { return Number(JSON.parse(localStorage.getItem(KEY))?.rate) || 1.2; } catch { return 1.2; } })();
-  let playing = false, queue = [], idx = 0, timer = 0, lit = null, seq = 0;
+  let playing = false, queue = [], idx = 0, timer = 0, lit = null, seq = 0, fromEnd = false;
+  // 화 끝 오른쪽 쪽(실습 안내)에 자동으로 닿으면 멈춘다 — 실습하고 돌아와 다시 듣기. 그 쪽에서 듣기를 누르면 다음 화로 이어 간다
+  const atLab = () => Book.openPages().some(pg => pg.classList.contains('end-r'));
   const btn = () => document.getElementById('bk-play');
   function ui() {
     const b = btn(); if (!b) return;
@@ -238,6 +240,7 @@ const Player = (() => {
     clearTimeout(timer); light(null);
     if (!playing) return;
     if (idx >= queue.length) {      // 이 펼침면 끝 → 다음 장 (대사 없는 화 끝 쪽은 잠깐 머문다)
+      if (atLab() && !fromEnd) { stop(); return; }
       timer = setTimeout(() => { if (playing && !Book.turn(1)) stop(); }, queue.length ? 450 / rate : 2600);
       return;
     }
@@ -250,11 +253,12 @@ const Player = (() => {
     audio.src = `audio/${c.f}`; audio.playbackRate = rate;
     audio.play().catch(err => { if (err?.name === 'NotAllowedError') stop(); else go(c.d * 1000 / rate); });
   }
-  function start() { if (!Book.active()) return; playing = true; ui(); queue = build(); idx = 0; step(); }
+  function start() { if (!Book.active()) return; playing = true; fromEnd = atLab(); ui(); queue = build(); idx = 0; step(); }
   function stop() { playing = false; seq++; clearTimeout(timer); audio.pause(); light(null); ui(); }
   function onPage() {             // 손으로 넘겨도, 자동으로 넘겨도 새 펼침면의 처음부터
     ui();
     if (!playing) return;
+    fromEnd = false;
     seq++; clearTimeout(timer); audio.pause(); light(null);
     timer = setTimeout(() => { queue = build(); idx = 0; step(); }, Book.flipping() ? 760 : 120);
   }
