@@ -11,6 +11,7 @@ on:
 permissions:
   contents: read
 concurrency:
+  # 대기 중인 실행은 하나만 남는다. 제출이 몰리면 앞선 대기분이 'cancelled' 가 되지만, 남은 실행이 열린 이슈를 모두 다시 모은다
   group: pages
   cancel-in-progress: false
 jobs:
@@ -22,7 +23,8 @@ jobs:
     if: >-
       always() && (needs.check.result == 'success' ||
       (needs.check.result == 'skipped' && github.event_name == 'issues' &&
-      (startsWith(github.event.issue.title, '[결과물]') || startsWith(github.event.issue.title, '[도전 과제]'))))
+      (startsWith(github.event.issue.title, '[결과물]') || startsWith(github.event.issue.title, '[도전 과제]') ||
+      contains(github.event.issue.body, '### 공개 주소'))))
     runs-on: ubuntu-latest
     permissions:
       contents: read
