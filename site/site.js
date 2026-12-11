@@ -70,7 +70,7 @@ function home() {
       <p class="part-lbl">1부 이어 가기 — 일이 끊기는 빈칸</p><div class="blks">${['1', '2', '3', '4'].map(blank).join('')}</div>
       <p class="part-lbl">2부 넓혀 가기 — 혼자서는 좁은 빈칸</p><div class="blks">${['5', '6', '7', '8'].map(blank).join('')}</div>
       <div class="blks one">${blank('E')}</div></section>
-    <section class="sect"><h2>등장인물</h2><div class="cast">${CAST.map(([k, n, who, role]) => `<div class="person">${k === 'ai' ? '<span class="face ai">✦</span>' : `<img class="face" style="--c:var(--${k})" src="img/ref/char-${k}-face.webp" alt="">`}<div><b>${n}</b><p>${esc(who)}</p><small>${esc(role)}</small></div></div>`).join('')}</div>
+    <section class="sect"><h2>등장인물</h2><div class="cast">${CAST.map(([k, n, who, role]) => `<div class="person${k === 'seoyun' ? ' me' : ''}">${k === 'seoyun' ? '<span class="me-tag">실습하는 나 = 서윤</span>' : ''}${k === 'ai' ? '<span class="face ai">✦</span>' : `<img class="face" style="--c:var(--${k})" src="img/ref/char-${k}-face.webp" alt="">`}<div><b>${n}</b><p>${esc(who)}</p><small>${esc(role)}</small></div></div>`).join('')}</div>
       <p class="motto">방법은 도현이, 손은 AI 가, 결정은 서윤이.</p></section>
     <section class="sect how"><h2>이렇게 진행해요</h2><ol class="how-steps"><li><span>01</span><b>웹툰 한 화</b>약 2분. 서윤이 바이브 코딩으로 앱을 만들다 막힌 순간과, 그걸 풀어 가는 이야기</li><li><span>02</span><b>직접 해 보기</b>서윤이 바이브 코딩하듯 나도 AI 도구에게 따라서 해 보기</li><li><span>03</span><b>📒 도현의 GitHub Tips</b>현업 개발자 도현이 정리한 정확한 개념과 실무 팁</li></ol>
       <p><a href="#/labs">실습 전체와 120분 시간표 →</a></p></section>`;
