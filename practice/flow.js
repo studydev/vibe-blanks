@@ -105,7 +105,7 @@ function lineHtml(L, ln, isNew) {
         <dl><dt>남는 것</dt><dd>${esc(L.left)}</dd>${L.notes ? `<dt>알아 둘 것</dt><dd>${L.notes.map(esc).join('<br>')}</dd>` : ''}</dl>
         ${L.stuck ? `<details class="more"><summary>막혔을 때</summary><dl>${L.stuck.map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}</dl></details>` : ''}
         <details class="more"><summary>실측 (실제로 해 본 결과)</summary><p class="measured">${(m.ok || []).map(x => `<span class="ok">✓ ${esc(x)}</span>`).join('')}${(m.tbd || []).map(x => `<span class="tbd">TBD ${esc(x)}</span>`).join('')}</p></details>
-        <div class="next-row">${nextEp ? `<a class="primary" href="#/ep/${nextEp}">${epName(nextEp)} 읽기 →</a>` : `<a class="primary" href="#/">처음으로 →</a>`}${L.ep ? `<a class="ghost" href="${noteLink(L.ep)}" data-note="${L.ep}">📒 도현의 GitHub Tips</a>` : ''}${LABS[i + 1] ? `<a class="ghost" href="#/lab/${LABS[i + 1].id}">다음 실습 ${LABS[i + 1].id}</a>` : ''}${['3', '9'].includes(L.id) && W() ? `<a class="ghost" href="${esc(W().QUEST.showcase)}" target="_blank" rel="noopener">🖼 갤러리에 내 결과물 올리기 ↗</a><a class="ghost" href="#/gallery">갤러리 보기</a>` : ''}</div></div>`;
+        <div class="next-row">${nextEp ? `<a class="primary" href="#/ep/${nextEp}">웹툰 ${epName(nextEp)} 읽기 →</a><a class="primary" href="#/animation/${nextEp}">애니메이션 ${epName(nextEp)} 보기 →</a>` : `<a class="primary" href="#/">처음으로 →</a>`}${L.ep ? `<a class="ghost" href="${noteLink(L.ep)}" data-note="${L.ep}">📒 도현의 GitHub Tips</a>` : ''}${LABS[i + 1] ? `<a class="ghost" href="#/lab/${LABS[i + 1].id}">다음 실습 ${LABS[i + 1].id}</a>` : ''}${['3', '9'].includes(L.id) && W() ? `<a class="ghost" href="${esc(W().QUEST.showcase)}" target="_blank" rel="noopener">🖼 갤러리에 내 결과물 올리기 ↗</a><a class="ghost" href="#/gallery">갤러리 보기</a>` : ''}</div></div>`;
     }
   }
   return '';
@@ -170,7 +170,7 @@ function stages(L) {
 function head() {
   const img = L.ep && noteImg(L.ep);
   return `<div class="lab-hero"><div class="lh-t"><p class="lh-k">실습 ${L.id}${L.ep && window.Feat ? ` · ${Feat.pill(L.ep)}` : ' · 시작 전'}${L.required ? '' : ' <span class="opt">선택</span>'}</p><h2>${esc(L.title)}</h2><p class="lh-sum">${esc(L.sum || '')}</p>
-    ${L.ep ? `<p class="lh-links"><a href="#/ep/${L.ep}">📖 웹툰 ${epName(L.ep)} 다시 보기</a><a href="${noteLink(L.ep)}" data-note="${L.ep}">📒 도현의 GitHub Tips</a></p>` : '<p class="lh-links"><a href="#/prep">🧭 사전 준비 페이지 — 그림과 이유로 보기</a></p>'}</div>
+    ${L.ep ? `<p class="lh-links"><a href="#/ep/${L.ep}">📖 웹툰 ${epName(L.ep)} 다시 보기</a><a href="#/animation/${L.ep}">▶ 애니메이션 ${epName(L.ep)} 다시 보기</a><a href="${noteLink(L.ep)}" data-note="${L.ep}">📒 도현의 GitHub Tips</a></p>` : '<p class="lh-links"><a href="#/prep">🧭 사전 준비 페이지 — 그림과 이유로 보기</a></p>'}</div>
     ${img ? `<figure class="lh-img"><img src="${A(img)}" alt="웹툰 ${epName(L.ep)}에서 도현이 방법을 알려 주는 장면"></figure>` : ''}</div>${focusBox(L)}${stages(L)}`;
 }
 function render(scroll = true) {

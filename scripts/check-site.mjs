@@ -13,7 +13,7 @@ const dir = new URL('../site/.check/', import.meta.url).pathname;
 if (shots) mkdirSync(dir, {recursive: true});
 const EPS = ['1', '2', '3', '4', '5', '6', '7', '8', 'E'];
 const BASICS_IDS = ['prep', 'day1', 'day2', 'day3', 'day4', 'day5'];
-const routes = ['#/', '#/intro', '#/prep', '#/gallery', ...EPS.map(e => `#/ep/${e}`), '#/labs', ...'123456789'.split('').map(i => `#/lab/${i}`), '#/flow/2', '#/basics', ...BASICS_IDS.map(i => `#/basics/${i}`), '#/badges', '#/record', ...EPS.map(e => `#/note/${e}`)];
+const routes = ['#/', '#/intro', '#/prep', '#/gallery', ...EPS.map(e => `#/ep/${e}`), ...EPS.map(e => `#/animation/${e}`), '#/labs', ...'123456789'.split('').map(i => `#/lab/${i}`), '#/flow/2', '#/basics', ...BASICS_IDS.map(i => `#/basics/${i}`), '#/badges', '#/record', ...EPS.map(e => `#/note/${e}`)];
 const problems = [];
 let checked = 0;
 
@@ -68,6 +68,14 @@ for (const [w, h] of [[1280, 860], [390, 844]]) {
           if (b.open !== (w >= 900 ? 2 : 1)) problems.push(`${tag}: 펼쳐진 쪽 ${b.open}`);
           if (b.first !== ep) problems.push(`${tag}: 펼쳐진 쪽이 ${b.first}화`);
         }
+      }
+      if (r.startsWith('#/animation/')) {
+        const id = r.split('/').pop();
+        const ok = await page.eval(`document.querySelector('#nav-animation[aria-current="true"]') &&
+          document.querySelector('.mc video')?.getAttribute('src') === 'animation/ep${id}.mp4' &&
+          document.querySelector('.mc-switch')?.hash === '#/ep/${id}' &&
+          document.querySelectorAll('[data-film]').length === ${EPS.length}`);
+        if (!ok) problems.push(`${tag}: 애니메이션 회차·탭·웹툰 전환 확인`);
       }
       if (r.startsWith('#/lab/') && res.flow !== 1) problems.push(`${tag}: 실습 화면(대화로 따라 하기)이 그려지지 않음`);
       if (r === '#/labs' && res.labs !== 10) problems.push(`${tag}: 실습 목록 ${res.labs} ≠ 10`);

@@ -36,6 +36,20 @@ for (const s of g.SHOTS) {   // 화면 컷은 기기 틀 그림이 없으면 ui/
   if (!cuts.some(f => f.startsWith(base)) && !(s.kind === 'screen' && existsSync(join(site, 'img', 'ui', 'shots', `${s.screen}.webp`)))) problems.push(`웹툰 컷 그림 없음: ${base}`);
 }
 
+// 애니메이션 목록과 영상·표지가 모두 배포되었는지 확인한다.
+vm.runInContext(readFileSync(join(site, 'animation/library.js'), 'utf8'), ctx);
+if (existsSync(join(site, 'motion'))) problems.push('이전 영상 폴더가 남아 있음');
+const episodes = [...new Set(g.SHOTS.map(s => s.id.split('-')[0]))];
+for (const id of episodes) {
+  const book = g.AnimationBooks?.[id];
+  if (book?.id !== id || !book.title || !(book.seconds > 0)) problems.push('애니메이션 목록 확인: ' + id);
+  for (const name of [`ep${id}.mp4`, `poster${id}.jpg`]) {
+    const path = join(site, 'animation', name);
+    files++;
+    if (!existsSync(path) || statSync(path).size < 1024) problems.push('애니메이션 파일 확인: ' + name);
+  }
+}
+
 // 4) 빈 파일·시작 키트
 for (const r of [...refs, 'weekend-places-kit.zip']) { const p = join(site, r); if (existsSync(p) && statSync(p).size === 0) problems.push(`빈 파일: ${r}`); }
 if (!existsSync(join(site, 'weekend-places-kit.zip'))) problems.push('시작 키트 zip 없음');
@@ -52,5 +66,5 @@ const submit = readFileSync(join(site, 'work.js'), 'utf8').match(/submit: '([^']
 if (!/template=quest\.yml$/.test(submit)) problems.push(`도전 과제 제출 주소가 이슈 양식을 가리키지 않음: ${submit}`);
 
 if (problems.length) { console.error(`✕ 배포본 점검 — 문제 ${problems.length}개\n- ` + problems.slice(0, 40).join('\n- ')); process.exit(1); }
-console.log(`✓ 배포본 점검 통과 — 파일 ${files}개, 스크립트 ${scripts.length}개 문법, 컷 ${g.SHOTS.length}·음성·장면 그림 있음, 이슈 양식 ${existsSync(form) ? '있음' : '(원본 — 배포본에서 확인)'}`);
+console.log(`✓ 배포본 점검 통과 — 파일 ${files}개, 스크립트 ${scripts.length}개 문법, 애니메이션 ${episodes.length}편, 컷 ${g.SHOTS.length}·음성·장면 그림 있음, 이슈 양식 ${existsSync(form) ? '있음' : '(원본 — 배포본에서 확인)'}`);
 

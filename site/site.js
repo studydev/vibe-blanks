@@ -1,6 +1,7 @@
 // 조립된 사이트: 표지 → 웹툰 한 화 → (도현의 노트) → 실습 → 다음 화. 주소는 #/… 로 나눈다(파일로 열어도 동작).
 // 진행(읽은 화, 마친 실습)은 이 브라우저에만 저장한다(localStorage, 없으면 저장 없이 동작).
 (function () {
+const animation = window.AnimationPlayer;
 const EPS = ['1', '2', '3', '4', '5', '6', '7', '8', 'E'];
 const PART = {1: '1부 이어 가기', 2: '1부 이어 가기', 3: '1부 이어 가기', 4: '1부 이어 가기', 5: '2부 넓혀 가기', 6: '2부 넓혀 가기', 7: '2부 넓혀 가기', 8: '2부 넓혀 가기', E: '에필로그'};
 const FEATURE = Object.fromEntries(Comic.BLANKS.map(([, f], i) => [String(i + 1), f]).concat([['E', 'Release']]));
@@ -35,7 +36,8 @@ function mark(kind, id, on = true) {
 }
 
 function dots() {
-  document.getElementById('dots').innerHTML = EPS.map(ep => `<a href="#/ep/${ep}" class="dot ${isRead(ep) ? 'on' : ''} ${ep === 'E' ? 'plus' : ''}" title="${esc(Comic.TITLE[ep][1])}${isRead(ep) ? ' — 채움' : ''}"><span>${ep === 'E' ? '+' : ep}</span></a>`).join('');
+  const format = location.hash.startsWith('#/animation/') ? 'animation' : 'ep';
+  document.getElementById('dots').innerHTML = EPS.map(ep => `<a href="#/${format}/${ep}" class="dot ${isRead(ep) ? 'on' : ''} ${ep === 'E' ? 'plus' : ''}" title="${esc(Comic.TITLE[ep][1])}${isRead(ep) ? ' — 채움' : ''}"><span>${ep === 'E' ? '+' : ep}</span></a>`).join('');
 }
 
 // ── 화면들 ──
@@ -57,8 +59,8 @@ function home() {
         <h1>바이브 코딩의<br><span>빈칸</span></h1>
         <div class="hero-copy"><p>AI 에게 말로 앱을 만드는 건 이제 어렵지 않습니다.</p><p>그런데 바이브 코딩에는 아무도 말해 주지 않는 빈칸이 있습니다.</p>
           <p>잘 되던 버전이 사라지고, 파일은 집 PC 에만 있고, 대화창을 새로 열면 AI 는 어제 일을 모릅니다.</p>
-          <p>「주말 어디갈까」를 만드는 서윤의 열흘을 웹툰으로 따라가 보세요.</p></div>
-        <div class="hero-actions"><a class="primary" href="#/ep/${next}">${state.read.length ? '이어서 읽기' : '1화부터 읽기'}</a><a class="ghost" href="#/prep">워크숍 전 준비</a><a class="ghost" href="#/labs">실습 바로 하기</a></div>
+          <p>「주말 어디갈까」를 만드는 서윤의 열흘을 웹툰과 애니메이션으로 따라가 보세요.</p></div>
+        <div class="hero-actions"><a class="primary" href="#/ep/${next}">웹툰 ${state.read.length ? '이어서 읽기' : '1화부터 읽기'}</a><a class="ghost" href="#/animation/${next}">▶ 애니메이션 ${epName(next)} 보기</a><a class="ghost" href="#/prep">워크숍 전 준비</a><a class="ghost" href="#/labs">실습 바로 하기</a></div>
         <p class="hero-note">책장처럼 넘기며 웹툰 한 화를 읽고, 그 화의 실습을 내 AI 도구로 따라 합니다. 혼자서 할 수 있게 짰습니다.</p></div>
       <figure class="hero-webtoon"><img src="img/cut/ep3-08.webp" alt="브런치 식당에서 각자 휴대폰으로 앱을 여는 네 친구"><figcaption><b>“${esc(quote.t.replace(/\n/g, ' '))}”</b><span>친구의 한마디가 다음 기능이 된다.</span></figcaption></figure>
     </section>
@@ -99,17 +101,21 @@ function endLeft(ep) {
     ${workLine(ep)}${myWork(ep)}
     <button type="button" class="btn note-btn" data-open-note="${ep}">📒 도현의 GitHub Tips 펼치기</button></div>`;
 }
-function endRight(ep) {
+function endRight(ep, video = false) {
   const L = labOf(ep), next = EPS[EPS.indexOf(ep) + 1];
   return `<div class="end-in"><p class="end-k">직접 해 보기 · ${esc(Feat.label(ep))}</p><h3>실습 ${L.id}<br>${esc(L.title)}</h3>
     <ol class="end-steps">${L.steps.map(s => `<li>${esc(s.t)}</li>`).join('')}</ol>
     <a class="btn primary" href="#/lab/${L.id}">실습 ${L.id} 시작 →</a>
-    <p class="end-next">${next ? `실습을 마치면 다음 장으로 — ${epName(next)} 「${esc(Comic.TITLE[next][0])}」` : '<a href="#/">처음으로 — 다 채운 빈칸 보기</a>'}</p></div>`;
+    <p class="end-next">${next && video ? `<button type="button" class="btn" data-mc-next>▶ ${epName(next)} 바로 재생</button>` : next ? `실습을 마치면 다음 장으로 — ${epName(next)} 「${esc(Comic.TITLE[next][0])}」` : '<a href="#/">처음으로 — 다 채운 빈칸 보기</a>'}</p></div>`;
 }
 const pageHtml = (it, k) => `<section class="bk-page ${it.kind}" data-k="${k}" data-ep="${it.ep}" hidden>${it.kind === 'cut' ? Comic.panel(it.s) : it.kind === 'end-l' ? endLeft(it.ep) : endRight(it.ep)}<span class="bk-folio">${k + 1}</span></section>`;
 
+function episodeFocus(ep) {
+  const f = WORK.FOCUS[ep];
+  return `<b>이번 화</b><span><small>개념</small>${esc(f.concept)}</span><span><small>할 일</small>${esc(f.act)}</span><span><small>보이는 결과</small>${esc(f.result)}</span>`;
+}
 function bookView() {
-  return `<section class="ep-head bk-head"><p class="eyebrow" id="bk-part"></p><h1 id="bk-title"></h1><span class="feat-pill" id="bk-blank"></span><p class="bk-focus" id="bk-focus"></p></section>
+  return `<section class="ep-head bk-head"><p class="eyebrow" id="bk-part"></p><h1 id="bk-title"></h1><span class="feat-pill" id="bk-blank"></span><a class="mc-switch" id="bk-animation" href="#/animation/1">▶ 애니메이션으로 보기</a><p class="bk-focus" id="bk-focus"></p></section>
     <div class="book">
       <div class="bk-stage v-comic" id="bk-stage" tabindex="0" aria-roledescription="만화책" aria-label="웹툰. 왼쪽·오른쪽 화살표 키나 화면 왼쪽·오른쪽을 눌러 넘깁니다.">${ITEMS.map(pageHtml).join('')}</div>
       <div class="bk-bar"><button type="button" class="bk-nav" data-turn="-1"><span aria-hidden="true">‹</span> 앞 장</button><span class="bk-mid"><button type="button" class="bk-play" id="bk-play" aria-pressed="false" title="대사 듣기 (스페이스)"><span class="ic">▶</span><span class="tx">듣기</span></button><label class="bk-rate" title="재생 속도">속도 <input type="range" id="bk-rate" min="0.75" max="2" step="0.05"><output id="bk-rate-v"></output></label><span class="bk-count" id="bk-count" aria-live="polite"></span></span><button type="button" class="bk-nav" data-turn="1">다음 장 <span aria-hidden="true">›</span></button></div>
@@ -157,10 +163,13 @@ const Book = (() => {
   }
   function meta() {
     const v = visible(cur), ep = pages[cur].dataset.ep;
+    document.getElementById('bk-animation').href = '#/animation/' + ep;
+    document.getElementById('nav-animation').href = '#/animation/' + ep;
+    document.getElementById('nav-ep').href = '#/ep/' + ep;
     document.getElementById('bk-part').textContent = PART[ep];
     document.getElementById('bk-title').textContent = `${epName(ep)} 「${Comic.TITLE[ep][0]}」`;
     document.getElementById('bk-blank').innerHTML = `${Feat.icon(ep)}<span>${esc(blankName(ep))} · ${esc(Feat.label(ep))}</span>`;
-    { const f = WORK.FOCUS[ep]; document.getElementById('bk-focus').innerHTML = `<b>이번 화</b><span><small>개념</small>${esc(f.concept)}</span><span><small>할 일</small>${esc(f.act)}</span><span><small>보이는 결과</small>${esc(f.result)}</span>`; }
+    document.getElementById('bk-focus').innerHTML = episodeFocus(ep);
     document.getElementById('bk-count').textContent = `${epName(ep)} · ${v.map(k => k + 1).join('–')} / ${pages.length}쪽`;
     document.getElementById('bk-progress').style.width = `${((v.at(-1) + 1) / pages.length) * 100}%`;
     document.querySelector('[data-turn="-1"]').disabled = cur === 0;
@@ -265,10 +274,12 @@ const Player = (() => {
   document.addEventListener('click', e => {
     if (e.target.closest('#bk-play')) playing ? stop() : start();
   });
-  document.addEventListener('input', e => {
-    if (e.target.id !== 'bk-rate') return;
-    rate = Number(e.target.value); audio.playbackRate = rate; ui();
+  function setRate(value) {
+    rate = Number(value); audio.playbackRate = rate; ui();
     try { localStorage.setItem(KEY, JSON.stringify({rate})); } catch { /* 저장 못 해도 된다 */ }
+  }
+  document.addEventListener('input', e => {
+    if (e.target.id === 'bk-rate') setRate(e.target.value);
   });
   document.addEventListener('keydown', e => {
     if (e.code !== 'Space' || !Book.active() || e.target.closest('input, textarea, select, button, a') || !document.getElementById('drawer').hidden) return;
@@ -276,7 +287,7 @@ const Player = (() => {
   });
   document.addEventListener('visibilitychange', () => { if (document.hidden && playing) stop(); });
   window.addEventListener('hashchange', () => { if (!location.hash.startsWith('#/ep/')) stop(); });
-  return {start, stop, onPage, playing: () => playing, audio};
+  return {start, stop, onPage, setRate, rate: () => rate, playing: () => playing, audio};
 })();
 window.Player = Player;
 
@@ -326,13 +337,15 @@ document.addEventListener('click', e => {
 // ── 주소 ──
 function setView(v) {
   document.body.dataset.view = v;
-  const on = {intro: 'nav-intro', gallery: 'nav-gallery', prep: 'nav-prep', book: 'nav-ep', lab: 'nav-lab', labs: 'nav-lab', flow: 'nav-lab', basics: 'nav-basics', note: 'nav-note', badges: 'nav-badges', record: 'nav-record'}[v];
+  const on = {intro: 'nav-intro', gallery: 'nav-gallery', prep: 'nav-prep', book: 'nav-ep', animation: 'nav-animation', lab: 'nav-lab', labs: 'nav-lab', flow: 'nav-lab', basics: 'nav-basics', note: 'nav-note', badges: 'nav-badges', record: 'nav-record'}[v];
   for (const a of document.querySelectorAll('.main-nav a')) a.setAttribute('aria-current', String(a.id === on));
 }
 function route() {
   closeNote();
   const [, kind = '', id = ''] = (location.hash.match(/^#\/([a-z]+)(?:\/([\w-]+))?/) || []);
   const view = document.getElementById('view');
+  view.querySelector('video')?.pause();
+  const film = kind === 'animation' && animation.episode(id);
   let title = '바이브 코딩의 빈칸';
   if (kind === 'ep' && EPS.includes(id)) {
     if (!Book.active()) { Book.mount(view); window.scrollTo(0, 0); }
@@ -341,7 +354,14 @@ function route() {
   view.dataset.view = '';
   if (kind === 'lab' && id === '0') { location.replace('#/prep'); return; }   // 예전 실습 0 은 사전 준비로 합쳤다(2026-12-12)
   if (kind === 'flow' && LABS.some(L => L.id === id)) { location.replace(`#/lab/${id}`); return; }   // 예전 주소: 실습 화면은 하나로 합쳤다(2026-12-02)
-  if (kind === 'lab' && LABS.some(L => L.id === id)) { view.innerHTML = Flow.view(id); Flow.mount(view, id); title = `실습 ${id} · ${LABS.find(L => L.id === id).title}`; }
+  if (film) {
+    title = `${animation.label} ${epName(id)} 「${film.title}」 · ${title}`;
+    animation.mount(view, film, {
+      part: PART[id], epName, focus: episodeFocus(id), blank: blankName(id), player: Player,
+      finish: () => { mark('read', id); return [endLeft(id), endRight(id, true)]; }
+    });
+  }
+  else if (kind === 'lab' && LABS.some(L => L.id === id)) { view.innerHTML = Flow.view(id); Flow.mount(view, id); title = `실습 ${id} · ${LABS.find(L => L.id === id).title}`; }
   else if (kind === 'labs') { view.innerHTML = labs(); title = `바이브 코딩 실습 · ${title}`; }
   else if (kind === 'intro') { view.innerHTML = introPage(); view.querySelector('#intro-full').onclick = () => view.querySelector('#intro-deck').requestFullscreen?.(); title = `소개 · ${title}`; }
   else if (kind === 'prep') { view.innerHTML = prepPage(); title = `사전 준비 · ${title}`; }
@@ -354,7 +374,7 @@ function route() {
   else if (kind === 'note' && noteOf(id)) { view.innerHTML = notePage(id); { const l = view.querySelector('.note-list'), a = l && l.querySelector('a.on'); if (a && l.scrollWidth > l.clientWidth) l.scrollLeft = a.parentElement.offsetLeft - l.offsetLeft - 8; } title = `도현의 GitHub Tips · ${noteOf(id).title}`; }
   else view.innerHTML = home();
   document.title = title;
-  setView(['lab', 'labs', 'flow', 'basics', 'badges', 'record', 'note', 'quest', 'intro', 'prep', 'gallery'].includes(kind) ? kind : 'home'); pill();
+  setView(film ? kind : ['lab', 'labs', 'flow', 'basics', 'badges', 'record', 'note', 'quest', 'intro', 'prep', 'gallery'].includes(kind) ? kind : 'home'); pill();
   if (location.hash !== '' && location.hash !== '#/') { window.scrollTo(0, 0); view.focus({preventScroll: true}); }
   dots();
 }
