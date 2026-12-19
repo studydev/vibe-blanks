@@ -72,7 +72,7 @@ for (const [w, h] of [[1280, 860], [390, 844]]) {
       if (r.startsWith('#/animation/')) {
         const id = r.split('/').pop();
         const ok = await page.eval(`document.querySelector('#nav-animation[aria-current="true"]') &&
-          document.querySelector('.mc video')?.getAttribute('src') === 'animation/ep${id}.mp4' &&
+          document.querySelector('.mc video')?.getAttribute('src') === 'https://video.studydev.com/vibe-blanks/ep${id}.mp4' &&
           document.querySelector('.mc-switch')?.hash === '#/ep/${id}' &&
           document.querySelectorAll('[data-film]').length === ${EPS.length}`);
         if (!ok) problems.push(`${tag}: 애니메이션 회차·탭·웹툰 전환 확인`);

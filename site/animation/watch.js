@@ -27,8 +27,8 @@
     <article class="book mc">
       <div class="mc-stage">
         <video controls playsinline preload="metadata" aria-label="${label} ${esc(title)} 한국어 자막 포함"
-          poster="${kind}/poster${id}.jpg" src="${kind}/ep${id}.mp4"></video>
-        <p role="alert" hidden>영상을 불러오지 못했습니다. <a href="${kind}/ep${id}.mp4" download>MP4 저장</a></p>
+          poster="${kind}/poster${id}.jpg" src="https://video.studydev.com/vibe-blanks/ep${id}.mp4"></video>
+        <p role="alert" hidden>영상을 불러오지 못했습니다. <a href="https://video.studydev.com/vibe-blanks/ep${id}.mp4" download>MP4 저장</a></p>
       </div>
       <section hidden class="mc-summary" tabindex="-1" aria-label="${epName(id)} 정리와 실습"></section>
       <div class="bk-bar">

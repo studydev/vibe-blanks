@@ -43,7 +43,7 @@ const episodes = [...new Set(g.SHOTS.map(s => s.id.split('-')[0]))];
 for (const id of episodes) {
   const book = g.AnimationBooks?.[id];
   if (book?.id !== id || !book.title || !(book.seconds > 0)) problems.push('애니메이션 목록 확인: ' + id);
-  for (const name of [`ep${id}.mp4`, `poster${id}.jpg`]) {
+  for (const name of [`poster${id}.jpg`]) {
     const path = join(site, 'animation', name);
     files++;
     if (!existsSync(path) || statSync(path).size < 1024) problems.push('애니메이션 파일 확인: ' + name);

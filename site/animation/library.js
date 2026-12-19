@@ -2,7 +2,7 @@ window.AnimationBooks = {
   "1": {
     "id": "1",
     "title": "아까가 언제였지?",
-    "seconds": 109.63333333333334
+    "seconds": 80.163417
   },
   "2": {
     "id": "2",
