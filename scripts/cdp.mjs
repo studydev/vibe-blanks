@@ -24,7 +24,7 @@ export function findChrome() {
   return found;
 }
 
-export async function launch({width = 1440, height = 900, args = [], blockNetwork = true} = {}) {
+export async function launch({width = 1440, height = 900, args = [], blockNetwork = true, allowHosts = []} = {}) {
   const chrome = findChrome();
   const profile = mkdtempSync(join(tmpdir(), 'vibe-chrome-'));
   const headlessShell = chrome.includes('headless');
@@ -32,7 +32,7 @@ export async function launch({width = 1440, height = 900, args = [], blockNetwor
     ...(headlessShell ? [] : ['--headless=new']),
     '--remote-debugging-pipe', '--no-sandbox', '--disable-gpu-sandbox', '--allow-file-access-from-files',
     '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--hide-scrollbars',
-    ...(blockNetwork ? ['--host-resolver-rules=MAP * ~NOTFOUND'] : []),
+    ...(blockNetwork ? ['--host-resolver-rules=MAP * ~NOTFOUND' + allowHosts.map(host => ', EXCLUDE ' + host).join('')] : []),
     `--user-data-dir=${profile}`, `--window-size=${width},${height}`, 'about:blank', ...args,
   ], {stdio: ['ignore', 'ignore', 'pipe', 'pipe', 'pipe']});
   let stderr = '';

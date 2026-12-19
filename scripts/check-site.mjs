@@ -18,7 +18,7 @@ const problems = [];
 let checked = 0;
 
 for (const [w, h] of [[1280, 860], [390, 844]]) {
-  const {page, close} = await launch({width: w, height: h, blockNetwork: !/^https?:/.test(base)});
+  const {page, close} = await launch({width: w, height: h, blockNetwork: !/^https?:/.test(base), allowHosts: ['video.studydev.com']});
   try {
     await page.send('Emulation.setEmulatedMedia', {features: [{name: 'prefers-reduced-motion', value: 'reduce'}]});   // 넘김 애니메이션 없이 빠르게
     await page.goto(base, 1500);
